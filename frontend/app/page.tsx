@@ -9,6 +9,8 @@ import React, {
   useState,
 } from "react";
 import TopicIndex from "../components/TopicIndex";
+import { GRAPH_LIMIT, loadGraphSelection, saveGraphSelection } from "../components/graphSelection";
+import { searchPapers } from "./searchPapers";
 import Nav from "../components/Nav";
 import PaperCard, { PaperResult } from "../components/PaperCard";
 import SynthesisPanel, {
@@ -57,8 +59,6 @@ const AVAILABLE_CATEGORIES = [
 
 const CURRENT_YEAR = new Date().getFullYear();
 const MIN_YEAR = 2015;
-const GRAPH_LIMIT = 25;
-const GRAPH_SELECTION_STORAGE_KEY = "scholytics.selectedForGraph";
 const READING_LIST_STORAGE_KEY = "scholytics.readingList";
 
 // ─── Storage Helpers ──────────────────────────────────────────────────────────
@@ -95,12 +95,21 @@ function saveReadingList(list: ReadingListEntry[]) {
 // ─── Sub-components ───────────────────────────────────────────────────────────
 
 function SkeletonRankedList() {
+  const [slow, setSlow] = useState(false);
+  useEffect(() => {
+    const timer = window.setTimeout(() => setSlow(true), 4000);
+    return () => window.clearTimeout(timer);
+  }, []);
+
   return (
     <div
       className="flex flex-col gap-6"
       role="status"
       aria-label="Loading search results"
     >
+      <p className="search-progress text-sm text-muted">
+        {slow ? "Still searching. The first request after inactivity can take a minute." : "Searching arXiv…"}
+      </p>
       {Array.from({ length: 4 }).map((_, idx) => (
         <div
           key={idx}
@@ -235,7 +244,7 @@ function ReadingListPanel({
 
       {list.length > 0 && (
         <div className="border-t border-line pt-3 flex justify-between items-center">
-          <a download="scholytics.bib" className="bg-ink text-white rounded px-3 py-2 text-sm"
+          <a download="scholytics.bib" className="bg-ink text-paper rounded px-3 py-2 text-sm"
             href={`data:text/plain;charset=utf-8,${encodeURIComponent(bibliography(list))}`}>
             Export BibTeX
           </a>
@@ -305,29 +314,17 @@ export default function Home() {
   // ── Initialization from LocalStorage ───────────────────────────────────────
 
   useEffect(() => {
-    try {
-      const storedGraph = window.localStorage.getItem(GRAPH_SELECTION_STORAGE_KEY);
-      if (storedGraph) {
-        const parsed = JSON.parse(storedGraph);
-        if (Array.isArray(parsed)) {
-          const ids = parsed.filter(id => typeof id === "string" && id.trim()).map(id => id.trim());
-          setSelectedForGraph(Array.from(new Set(ids)).slice(0, GRAPH_LIMIT));
-        }
-      }
-    } catch {}
-
+    setSelectedForGraph(loadGraphSelection());
     setReadingList(loadReadingList());
     setStorageReady(true);
+    return () => {
+      searchAbortRef.current?.abort();
+      synthesisAbortRef.current?.abort();
+    };
   }, []);
 
   useEffect(() => {
-    if (!storageReady) return;
-    try {
-      window.localStorage.setItem(
-        GRAPH_SELECTION_STORAGE_KEY,
-        JSON.stringify(selectedForGraph),
-      );
-    } catch {}
+    if (storageReady) saveGraphSelection(selectedForGraph);
   }, [selectedForGraph, storageReady]);
 
   useEffect(() => {
@@ -426,42 +423,17 @@ export default function Home() {
       setErrorMessage(null);
 
       try {
-        const response = await fetch("/api/search", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            query: trimmed,
-            max_results: maxR,
-            filters: {
-              date_from: year > MIN_YEAR ? `${year}-01-01` : undefined,
-              categories: cats.length > 0 ? cats : undefined,
-            },
-          }),
-          signal: controller.signal,
-        });
+        const response = await searchPapers({
+          query: trimmed,
+          max_results: maxR,
+          filters: {
+            date_from: year > MIN_YEAR ? `${year}-01-01` : undefined,
+            categories: cats.length > 0 ? cats : undefined,
+          },
+        }, controller.signal);
 
         if (controller.signal.aborted || currentReqId !== searchRequestIdRef.current) {
           return;
-        }
-
-        if (!response.ok) {
-          if (response.status === 503 && response.headers?.get("Retry-After")) {
-            throw new Error("Search is warming up. Retry in a few seconds.");
-          }
-          if (response.status === 503 || response.status === 504) {
-            throw new Error("arXiv is currently unavailable. Please try again shortly.");
-          }
-          let errorDetail = "Search request failed.";
-          try {
-            const errData = await response.json();
-            if (errData?.detail) {
-              errorDetail =
-                typeof errData.detail === "string"
-                  ? errData.detail
-                  : JSON.stringify(errData.detail);
-            }
-          } catch {}
-          throw new Error(errorDetail);
         }
 
         const data = (await response.json()) as SearchResponse;
@@ -989,7 +961,7 @@ export default function Home() {
           {showEmptyPrompt && <TopicIndex onSearch={handleExampleClick} />}
 
           {/* Loading Skeletons */}
-          {isLoading && <SkeletonRankedList />}
+          {isLoading && <SkeletonRankedList key={activeQuery} />}
 
           {/* Error State with Retry */}
           {!isLoading && errorMessage && (
@@ -1150,7 +1122,7 @@ export default function Home() {
                     onClick={() => generateComparison()}
                     disabled={isComparing || selectedForCompare.length < 2}
                     aria-label="Compare selected papers"
-                    className="w-full mt-1 rounded-lg bg-accent py-2 text-xs font-bold text-white transition-colors hover:bg-deep disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                    className="w-full mt-1 rounded-lg bg-accent py-2 text-xs font-bold text-paper transition-colors hover:bg-deep disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
                   >
                     {isComparing
                       ? "Generating comparison…"

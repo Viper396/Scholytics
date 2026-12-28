@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import PaperSummary from "./PaperSummary";
 
 export type PaperResult = {
   arxiv_id: string;
@@ -37,18 +38,6 @@ export type PaperCardProps = {
   onToggleSaved: (paper: PaperResult) => void;
   onSummarize: (id: string) => void;
 };
-
-export function formatModelBadge(model?: string): string {
-  if (!model) return "Groq GPT-OSS";
-  const m = model.toLowerCase();
-  if (m.includes("gpt-oss-120b") || m.includes("120b")) return "Groq GPT-OSS 120B";
-  if (m.includes("gpt-oss-20b") || m.includes("20b")) return "Groq GPT-OSS 20B";
-  if (m.includes("gpt-oss")) return "Groq GPT-OSS";
-  if (m.includes("llama-3.3-70b") || m.includes("70b")) return "Groq Llama 3.3 70B";
-  if (m.includes("llama-3.1-8b") || m.includes("8b")) return "Groq Llama 3.1 8B";
-  const clean = model.replace(/^openai\//i, "").replace(/^meta-llama\//i, "");
-  return `Groq ${clean}`;
-}
 
 function clampScore(score: number | null): number {
   if (score === null || Number.isNaN(score)) return 0;
@@ -400,25 +389,7 @@ export default function PaperCard({
               )}
 
               {!summaryState.loading && !summaryState.error && summaryState.summary && (
-                <div className="space-y-2">
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-1.5">
-                      <span className="text-xs text-accent">¶</span>
-                      <p className="font-mono text-xs font-bold uppercase tracking-wider text-accent">
-                        AI Abstract Summary
-                      </p>
-                    </div>
-                    <span className="rounded border border-line bg-panel px-2 py-0.5 font-mono text-xs text-muted">
-                      {formatModelBadge(summaryState.model)}
-                    </span>
-                  </div>
-                  <p className="text-sm text-ink leading-relaxed">
-                    {summaryState.summary}
-                  </p>
-                  <p className="text-xs text-muted">
-                    ⚠ Grounded on title &amp; abstract only — not full paper text.
-                  </p>
-                </div>
+                <PaperSummary text={summaryState.summary} model={summaryState.model} />
               )}
             </div>
           )}

@@ -261,7 +261,7 @@ export default function SynthesisPanel({
             type="button"
             onClick={onGenerateSynthesis}
             disabled={isSynthesizing || resultsLength === 0}
-            className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-accent px-4 py-2 text-xs font-bold text-white transition-colors hover:bg-deep disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+            className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-accent px-4 py-2 text-xs font-bold text-paper transition-colors hover:bg-deep disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
             aria-label="Generate topic synthesis"
           >
             <span>{synthesisText ? "Regenerate" : "Generate synthesis"}</span>

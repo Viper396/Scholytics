@@ -36,7 +36,7 @@ export default function TopicIndex({ onSearch }: { onSearch: (topic: string) => 
       </div>
       <div className="topics">
         {topics.map(([field, topic, color], index) => (
-          <button key={topic} style={{ backgroundColor: color }} onClick={() => onSearch(topic)}>
+          <button key={topic} style={{ "--tint": color, "--order": index } as React.CSSProperties} onClick={() => onSearch(topic)}>
             <small>0{index + 1} / {field}</small>
             <strong>{topic}</strong>
             <span aria-hidden="true">↗</span>

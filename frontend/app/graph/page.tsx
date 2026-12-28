@@ -11,8 +11,9 @@ import {
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import * as d3 from "d3";
+import { GRAPH_LIMIT, loadGraphSelection } from "../../components/graphSelection";
 import Nav from "../../components/Nav";
-import { formatModelBadge } from "../../components/PaperCard";
+import PaperSummary from "../../components/PaperSummary";
 import ComparisonMatrix, {
   ComparisonResult,
 } from "../../components/ComparisonMatrix";
@@ -76,7 +77,6 @@ type EdgeTooltipState = {
 
 const SVG_WIDTH = 1200;
 const SVG_HEIGHT = 700;
-const GRAPH_SELECTION_STORAGE_KEY = "scholytics.selectedForGraph";
 
 const COLOR_PALETTE = [
   "#087585", // cyan
@@ -89,8 +89,8 @@ const COLOR_PALETTE = [
 ];
 
 const EDGE_COLORS = {
-  "co-author": "#087585",
-  "same-field": "#64748b",
+  "co-author": "var(--graph-edge)",
+  "same-field": "var(--graph-muted)",
 };
 
 // ─── Helpers ─────────────────────────────────────────────────────────────────
@@ -143,21 +143,11 @@ function GraphPageContent() {
 
   const [storedIds, setStoredIds] = useState<string[]>([]);
   useEffect(() => {
-    try {
-      const raw = window.localStorage.getItem(GRAPH_SELECTION_STORAGE_KEY);
-      if (raw) {
-        const parsed = JSON.parse(raw);
-        if (Array.isArray(parsed)) {
-          setStoredIds(
-            parsed.map((id) => String(id).trim()).filter((id) => id.length > 0),
-          );
-        }
-      }
-    } catch {}
+    setStoredIds(loadGraphSelection());
   }, []);
 
   const requestedIds = useMemo(() => {
-    return (urlIds.length > 0 ? urlIds : storedIds).slice(0, 25);
+    return (urlIds.length > 0 ? urlIds : storedIds).slice(0, GRAPH_LIMIT);
   }, [urlIds, storedIds]);
 
   const idsKey = useMemo(
@@ -457,7 +447,7 @@ function GraphPageContent() {
       .append("rect")
       .attr("width", "100%")
       .attr("height", "100%")
-      .attr("fill", "#faf9f5")
+      .attr("fill", "var(--color-paper)")
       .attr("pointer-events", "none");
 
     const zoomLayer = svg.append("g").attr("class", "zoom-layer");
@@ -540,7 +530,7 @@ function GraphPageContent() {
       .attr("class", "graph-node")
       .attr("r", radius)
       .style("fill", (node) => colorScale(primaryCategory(node)))
-      .style("stroke", "#faf9f5")
+      .style("stroke", "var(--color-paper)")
       .style("stroke-width", 3)
       .style("cursor", "pointer")
       .attr("tabindex", 0)
@@ -578,11 +568,11 @@ function GraphPageContent() {
       .style("font-size", isSmallGraph ? "12px" : "11px")
       .style("font-weight", "600")
       .style("font-family", "var(--font-sans)")
-      .style("fill", "#202221")
+      .style("fill", "var(--color-ink)")
       .style("pointer-events", "none")
       .style("text-anchor", "middle")
       .style("paint-order", "stroke")
-      .style("stroke", "#faf9f5")
+      .style("stroke", "var(--color-paper)")
       .style("stroke-width", "3.5px")
       .style("stroke-linejoin", "round");
 
@@ -666,7 +656,7 @@ function GraphPageContent() {
     if (!targetId) {
       svg
         .selectAll<SVGCircleElement, SimNode>("g.nodes circle")
-        .style("stroke", "#faf9f5")
+        .style("stroke", "var(--color-paper)")
         .style("stroke-width", 3)
         .style("opacity", 1);
 
@@ -685,12 +675,12 @@ function GraphPageContent() {
       .selectAll<SVGCircleElement, SimNode>("g.nodes circle")
       .style("stroke", (node) =>
         !node
-          ? "#faf9f5"
+          ? "var(--color-paper)"
           : node.id === targetId
-          ? "#087585"
+          ? "var(--color-ink)"
           : connectedNodeIds.has(node.id)
-          ? "#3de0f2"
-          : "#faf9f5",
+          ? "var(--graph-edge)"
+          : "var(--color-paper)",
       )
       .style("stroke-width", (node) =>
         !node ? 3 : node.id === targetId ? 5 : connectedNodeIds.has(node.id) ? 3 : 2,
@@ -1045,7 +1035,7 @@ function GraphPageContent() {
             </p>
             <Link
               href="/"
-              className="mt-4 inline-flex items-center gap-1.5 rounded-lg bg-accent px-4 py-2 text-xs font-bold text-white"
+              className="mt-4 inline-flex items-center gap-1.5 rounded-lg bg-accent px-4 py-2 text-xs font-bold text-paper"
             >
               ← Back to Search
             </Link>
@@ -1083,7 +1073,7 @@ function GraphPageContent() {
                 >
                   <div className="flex flex-wrap items-center gap-4">
                     <span className="flex items-center gap-2">
-                      <span className="inline-block h-0.5 w-4 bg-[#087585]" aria-hidden="true" />
+                      <span className="inline-block h-0.5 w-4 bg-[var(--graph-edge)]" aria-hidden="true" />
                       <span>Solid line: shared author</span>
                       <span className="sr-only">Solid cyan: Shared author(s)</span>
                     </span>
@@ -1149,7 +1139,7 @@ function GraphPageContent() {
                                   className="rounded px-2 py-0.5 font-mono text-[11px] font-semibold"
                                   style={{
                                     backgroundColor: `${catColor}20`,
-                                    color: catColor,
+                                    color: "var(--color-ink)",
                                     border: `1px solid ${catColor}40`,
                                   }}
                                 >
@@ -1252,13 +1242,7 @@ function GraphPageContent() {
                   {/* AI Summary (if active) */}
                   {summaryText && (
                     <div className="rounded-lg border border-accent/30 bg-wash p-3 text-xs space-y-1.5">
-                      <div className="flex items-center justify-between">
-                        <span className="font-bold text-accent">¶ AI Summary:</span>
-                        <span className="rounded border border-line bg-panel px-1.5 py-0.5 font-mono text-[11px] text-muted">
-                          {formatModelBadge(summaryModel)}
-                        </span>
-                      </div>
-                      <p className="text-ink leading-relaxed">{summaryText}</p>
+                      <PaperSummary text={summaryText} model={summaryModel} />
                     </div>
                   )}
 
@@ -1284,7 +1268,7 @@ function GraphPageContent() {
                       type="button"
                       onClick={summarizeSelectedNode}
                       disabled={summaryLoading}
-                      className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-lg bg-accent py-2 text-xs font-bold text-white transition-colors hover:bg-deep disabled:opacity-50"
+                      className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-lg bg-accent py-2 text-xs font-bold text-paper transition-colors hover:bg-deep disabled:opacity-50"
                       aria-label={`Summarize: ${selectedNode.title}`}
                     >
                       {summaryLoading ? (

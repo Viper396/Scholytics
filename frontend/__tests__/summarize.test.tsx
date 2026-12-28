@@ -84,7 +84,7 @@ jest.mock('next/navigation', () => ({
 
 import Home from '../app/page';
 import GraphPage from '../app/graph/page';
-import { formatModelBadge } from '../components/PaperCard';
+import { formatModelBadge } from '../components/PaperSummary';
 
 const mockSearchResults = {
   query: 'quantum computing',

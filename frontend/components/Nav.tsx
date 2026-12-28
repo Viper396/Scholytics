@@ -2,6 +2,8 @@
 
 import React from "react";
 import Link from "next/link";
+import { loadGraphSelection } from "./graphSelection";
+import ThemeToggle from "./ThemeToggle";
 
 type NavProps = {
   selectedIds: string[];
@@ -13,11 +15,7 @@ type NavProps = {
 export default function Nav({ selectedIds, savedCount, onOpenSaved, rankings }: NavProps) {
   const [stored, setStored] = React.useState<string[]>([]);
   React.useEffect(() => {
-    if (!rankings) return;
-    try {
-      const ids = JSON.parse(localStorage.getItem("scholytics.selectedForGraph") || "[]");
-      if (Array.isArray(ids)) setStored(ids.filter(id => typeof id === "string").slice(0, 25));
-    } catch {}
+    if (rankings) setStored(loadGraphSelection());
   }, [rankings]);
 
   const cleanedIds = Array.from(
@@ -55,6 +53,7 @@ export default function Nav({ selectedIds, savedCount, onOpenSaved, rankings }: 
             Saved <span>{savedCount}</span>
           </button>
         )}
+        <ThemeToggle />
       </nav>
     </header>
   );

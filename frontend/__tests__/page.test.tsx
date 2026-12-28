@@ -204,7 +204,7 @@ describe('Home page - End to End Workflows', () => {
       expect(screen.getByRole('alert')).toBeInTheDocument();
     });
 
-    expect(screen.getByText(/arXiv is currently unavailable/i)).toBeInTheDocument();
+    expect(screen.getByText(/Search is temporarily unavailable/i)).toBeInTheDocument();
 
     // Click retry button
     const retryBtn = screen.getByRole('button', { name: /Retry/i });
