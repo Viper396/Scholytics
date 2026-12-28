@@ -227,3 +227,9 @@ class TestSearchHybridIntegration:
             # p1 matches both LoRA keyword and query embedding -> ranked top
             assert canonicalize_arxiv_id(data["results"][0]["arxiv_id"]) == "2301.00010"
             assert 0.0 <= data["results"][0]["relevance_score"] <= 1.0
+
+
+def test_swapped_ranks_break_ties_by_canonical_id():
+    dense = [{"id": "2301.00002"}, {"id": "2301.00001"}]
+    fused = reciprocal_rank_fusion(dense, dense[::-1], top_k=1)
+    assert fused[0]["id"] == "2301.00001"

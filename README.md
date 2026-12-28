@@ -1,6 +1,12 @@
 # Scholytics
 
+[![CI Pipeline](https://github.com/Viper396/Scholytics/actions/workflows/ci.yml/badge.svg)](https://github.com/Viper396/Scholytics/actions/workflows/ci.yml)
+
+[Ranking benchmark](#ranking-benchmark) · [Architecture](#architecture--system-design) · [Local setup](#local-setup--development)
+
 Search arXiv by topic, narrow results by year and subject, and compare methods across two to four papers. Scholytics ranks candidates with local embeddings and streams a synthesis of up to five abstracts with links back to the source papers.
+
+Production runs Next.js on Vercel and FastAPI on Render with Pinecone and Groq-hosted GPT-OSS 20B. Local development defaults to ChromaDB. [Deployment configuration](render.yaml) · [Indexing logic](backend/services/ingestion.py) · [Citation validation](backend/services/summarizer.py)
 
 ![Scholytics discovery screen with search filters and six illustrated research topics](docs/discovery.png)
 
@@ -10,6 +16,40 @@ Search arXiv by topic, narrow results by year and subject, and compare methods a
 2. Select **Generate synthesis** to see the evidence behind the overview. Citation validation checks that source numbers exist in the retrieved set. It does not verify the claims themselves.
 3. Add papers to **Graph** to explore shared authors and categories, or use **Compare** for a side-by-side analysis.
 4. Save papers and choose **Saved → Export BibTeX** to download a bibliography. The reading list stays in your browser.
+
+## Ranking benchmark
+
+Open **Rankings** in the app to change metrics, sort papers by method and inspect the grading notes. The page ships with a [recorded snapshot](frontend/app/rankings/snapshot.json) and works while the API is starting.
+
+| Ranking method | Mean nDCG@5 | Precision@5 | Recall@5 |
+| --- | ---: | ---: | ---: |
+| Dense cosine similarity | 0.8889 | 0.725 | 0.944 |
+| BM25 | 0.9209 | 0.750 | 0.975 |
+| Reciprocal rank fusion | 0.9297 | 0.750 | 0.975 |
+
+The hybrid ranker tied BM25 on precision and recall but placed relevant papers slightly higher on average. On the transformers query, it moved *Attention Is All You Need* from second in dense search to first. On graph learning, dense search scored higher than hybrid (0.836 vs 0.782 nDCG@5).
+
+**Scope.** The [dataset](evaluation/dataset.json) contains eight queries, each with eight graded candidates, spanning 33 unique papers. The same queries informed tuning. These are descriptive results for fixed pools, with no held-out evaluation or measurement of live arXiv coverage. The snapshot builds a fresh BM25 index per pool and uses exact cosine similarity for the dense baseline.
+
+**Why leave the cross-encoder off?** In a [separate reranker experiment](evaluation/results/reranker_benchmark_results.json), nDCG@3 rose from 0.888 to 0.904, while nDCG@5 fell from 0.926 to 0.920. Peak process memory reached 860 MB during inference, exceeding the 512 MB deployment budget. The production configuration keeps reranking disabled.
+
+<details>
+<summary>Inspect the explorer and reproduce the scores</summary>
+
+![Ranking explorer showing the transformers query](docs/rankings.png)
+
+From the repository root with backend dependencies installed, run the following commands. The first run downloads the FastEmbed model if it is missing.
+
+```bash
+python -m evaluation.ranking_snapshot
+python -m pytest backend/tests/test_evaluation.py -q
+```
+
+The [benchmark](evaluation/ranking_snapshot.py) embeds titles and abstracts with BAAI/bge-small-en-v1.5, computes cosine similarity, and combines the two rankings with equal weights and RRF smoothing of 10. Grade 2 or 3 counts as relevant for precision and recall. nDCG uses all four grades. Each query contributes equally to the mean.
+
+CI replays the recorded dense scores through the keyword, fusion and metric code without downloading model weights. Regenerate the snapshot when changing the dataset, model or scoring logic.
+
+</details>
 
 ## Architecture & System Design
 

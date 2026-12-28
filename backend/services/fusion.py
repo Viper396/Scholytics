@@ -134,8 +134,8 @@ def reciprocal_rank_fusion(
             }
         )
 
-    # Sort descending by normalized RRF score
-    fused_results.sort(key=lambda x: x["score"], reverse=True)
+    # Equal scores are common for swapped ranks. Avoid set iteration order.
+    fused_results.sort(key=lambda x: (-x["score"], x["id"]))
 
     if top_k is not None and top_k > 0:
         return fused_results[:top_k]

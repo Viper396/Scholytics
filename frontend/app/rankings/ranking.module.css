@@ -1,0 +1,40 @@
+.report { font-size: 15px; }
+.report h1 { font: clamp(36px, 4.7vw, 62px)/1.1 Georgia, serif; letter-spacing: -.05em; }
+.report h1 span { color: #db4822; }
+.report h2 { font: 28px Georgia, serif; letter-spacing: -.035em; }
+.report p { color: var(--color-muted); margin-block: 10px; }
+.report a { color: var(--color-accent); text-decoration: underline; font-weight: 600; margin-right: 16px; font-size: 14px; }
+.report select { border: 1px solid var(--color-line); border-radius: 5px; padding: 6px; max-width: 100%; background: white; }
+.overview { display: grid; grid-template-columns: 1fr 1fr; gap: 6%; align-items: center; }
+.chart { padding: 18px 24px; background: white; border: 1px solid var(--color-line); border-radius: 8px; }
+.chart p { font-size: 14px; margin-bottom: 0; }
+.bar { display: grid; grid-template-columns: 60px 1fr 55px; align-items: center; gap: 10px; margin-top: 13px; }
+.bar > div { background: var(--color-wash); }
+.bar > div > div { height: 18px; }
+.bar strong, .report small { font: 15px var(--font-mono); }
+.method { margin: 20px 0; border-block: 1px solid var(--color-line); padding: 12px 0; }
+.report summary { cursor: pointer; font-weight: 600; }
+.report summary:hover, .report button:hover { color: var(--color-accent); }
+.report .query { font: 22px Georgia, serif; color: var(--color-ink); }
+.report table { width: 100%; table-layout: fixed; font-size: 14px; }
+.report th, .report td { text-align: center; border-bottom: 1px solid var(--color-line); }
+.report th { background: var(--color-wash); }
+.report th:first-child, .report td:first-child { text-align: left; width: 60%; padding: 12px; }
+.report button { width: 100%; padding: 8px 0; }
+.report small { display: block; font-size: 13px; }
+.report th[aria-sort="ascending"] { background: #ff996d; }
+.sorted { background: #ff996d26; font-weight: bold; }
+.relevant { background: #b2d9bb; display: inline-block; width: 25px; border-radius: 4px; }
+@media (max-width: 850px) {
+  .overview { grid-template-columns: 1fr; gap: 15px; }
+  .report th:first-child, .report td:first-child { width: 48%; padding: 9px 5px; }
+}
+@media (max-width: 520px) {
+  .report table { font-size: 12px; }
+  .report th:first-child, .report td:first-child { width: auto; }
+  .report th:not(:first-child) { width: 46px; }
+  .report th:last-child { width: 51px; }
+  .report small { font-size: 11px; }
+  .chart { padding: 12px; }
+  .report h2 { font-size: 23px; }
+}

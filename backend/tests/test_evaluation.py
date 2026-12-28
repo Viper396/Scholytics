@@ -196,3 +196,17 @@ class TestBenchmarkPipelineExecution:
         assert "# Scholytics Baseline Retrieval Evaluation Report" in md_report
         assert "Precision@1" in md_report
 
+
+
+def test_ranking_snapshot_replays_from_recorded_dense_scores():
+    from evaluation.ranking_snapshot import OUTPUT, ROOT, evaluate
+
+    cases = json.loads((ROOT / "evaluation/dataset.json").read_text(encoding="utf-8"))["queries"]
+    saved = json.loads(OUTPUT.read_text(encoding="utf-8"))
+    assert saved["model"] == "BAAI/bge-small-en-v1.5"
+    for case, row in zip(cases, saved["cases"], strict=True):
+        dense = row["dense"]
+        ids = sorted(p["arxiv_id"] for p in case["candidate_pool"])
+        assert sorted(hit["id"] for hit in dense) == ids
+        assert dense == sorted(dense, key=lambda hit: (-hit["score"], hit["id"]))
+        assert evaluate(case, dense) == row

@@ -1,0 +1,1165 @@
+{
+  "model": "BAAI/bge-small-en-v1.5",
+  "cases": [
+    {
+      "domain": "Retrieval-Augmented Generation",
+      "query": "Retrieval-augmented generation for knowledge-intensive NLP tasks",
+      "dense": [
+        {
+          "id": "2005.11401",
+          "score": 0.8835115479547265
+        },
+        {
+          "id": "2312.10997",
+          "score": 0.8283823092678454
+        },
+        {
+          "id": "2212.10509",
+          "score": 0.7900776724831496
+        },
+        {
+          "id": "2004.04906",
+          "score": 0.7589890151304158
+        },
+        {
+          "id": "2106.09685",
+          "score": 0.7334078545263133
+        },
+        {
+          "id": "1706.03762",
+          "score": 0.6878844577612295
+        },
+        {
+          "id": "1512.03385",
+          "score": 0.5823625010356588
+        },
+        {
+          "id": "2006.11239",
+          "score": 0.5779480669945829
+        }
+      ],
+      "scores": {
+        "dense": {
+          "ndcg": 0.973494864667227,
+          "precision": 0.8,
+          "recall": 1.0
+        },
+        "keyword": {
+          "ndcg": 1.0,
+          "precision": 0.8,
+          "recall": 1.0
+        },
+        "hybrid": {
+          "ndcg": 1.0,
+          "precision": 0.8,
+          "recall": 1.0
+        }
+      },
+      "papers": [
+        {
+          "id": "1512.03385",
+          "title": "Deep Residual Learning for Image Recognition",
+          "grade": 0,
+          "note": "ResNet computer vision architecture; unrelated to NLP or retrieval.",
+          "ranks": {
+            "dense": 7,
+            "keyword": 6,
+            "hybrid": 7
+          }
+        },
+        {
+          "id": "1706.03762",
+          "title": "Attention Is All You Need",
+          "grade": 1,
+          "note": "Transformer architecture foundational to all modern dense retrieval and RAG models.",
+          "ranks": {
+            "dense": 6,
+            "keyword": 5,
+            "hybrid": 5
+          }
+        },
+        {
+          "id": "2004.04906",
+          "title": "Dense Passage Retrieval for Open-Domain Question Answering",
+          "grade": 2,
+          "note": "Dense passage retrieval (DPR) framework, foundational dual-encoder for RAG.",
+          "ranks": {
+            "dense": 4,
+            "keyword": 4,
+            "hybrid": 4
+          }
+        },
+        {
+          "id": "2005.11401",
+          "title": "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks",
+          "grade": 3,
+          "note": "Original RAG paper proposing retrieval-augmented generation for knowledge-intensive tasks.",
+          "ranks": {
+            "dense": 1,
+            "keyword": 1,
+            "hybrid": 1
+          }
+        },
+        {
+          "id": "2006.11239",
+          "title": "Denoising Diffusion Probabilistic Models",
+          "grade": 0,
+          "note": "Denoising diffusion probabilistic models; unrelated to retrieval or NLP.",
+          "ranks": {
+            "dense": 8,
+            "keyword": null,
+            "hybrid": 8
+          }
+        },
+        {
+          "id": "2106.09685",
+          "title": "LoRA: Low-Rank Adaptation of Large Language Models",
+          "grade": 0,
+          "note": "LoRA parameter-efficient fine-tuning; unrelated to retrieval or RAG.",
+          "ranks": {
+            "dense": 5,
+            "keyword": 7,
+            "hybrid": 6
+          }
+        },
+        {
+          "id": "2212.10509",
+          "title": "Interleaving Retrieval with Chain-of-Thought Reasoning for Knowledge-Intensive Multi-Step Questions",
+          "grade": 2,
+          "note": "Iterative retrieval-augmented reasoning with chain-of-thought (Interleaving Retrieval).",
+          "ranks": {
+            "dense": 3,
+            "keyword": 3,
+            "hybrid": 3
+          }
+        },
+        {
+          "id": "2312.10997",
+          "title": "Retrieval-Augmented Generation for Large Language Models: A Survey",
+          "grade": 3,
+          "note": "Comprehensive survey on retrieval-augmented generation paradigms and architectures.",
+          "ranks": {
+            "dense": 2,
+            "keyword": 2,
+            "hybrid": 2
+          }
+        }
+      ]
+    },
+    {
+      "domain": "Transformers & Attention",
+      "query": "Attention mechanisms and transformer architecture in deep learning",
+      "dense": [
+        {
+          "id": "2010.11929",
+          "score": 0.8013080720223363
+        },
+        {
+          "id": "1706.03762",
+          "score": 0.7902146256660516
+        },
+        {
+          "id": "1512.03385",
+          "score": 0.7453796353534295
+        },
+        {
+          "id": "1810.04805",
+          "score": 0.707515892910749
+        },
+        {
+          "id": "1910.10683",
+          "score": 0.6896107930478135
+        },
+        {
+          "id": "2005.11401",
+          "score": 0.6831016214670128
+        },
+        {
+          "id": "1409.0473",
+          "score": 0.6513873874617218
+        },
+        {
+          "id": "2006.11239",
+          "score": 0.6475985499302339
+        }
+      ],
+      "scores": {
+        "dense": {
+          "ndcg": 0.6421390127785805,
+          "precision": 0.8,
+          "recall": 0.8
+        },
+        "keyword": {
+          "ndcg": 0.7126370888430653,
+          "precision": 0.8,
+          "recall": 0.8
+        },
+        "hybrid": {
+          "ndcg": 0.7381941711356502,
+          "precision": 0.8,
+          "recall": 0.8
+        }
+      },
+      "papers": [
+        {
+          "id": "1409.0473",
+          "title": "Neural Machine Translation by Jointly Learning to Align and Translate",
+          "grade": 3,
+          "note": "First paper introducing soft attention mechanisms for sequence-to-sequence translation.",
+          "ranks": {
+            "dense": 7,
+            "keyword": 6,
+            "hybrid": 6
+          }
+        },
+        {
+          "id": "1512.03385",
+          "title": "Deep Residual Learning for Image Recognition",
+          "grade": 0,
+          "note": "ResNet convolutional networks without attention mechanisms.",
+          "ranks": {
+            "dense": 3,
+            "keyword": 2,
+            "hybrid": 3
+          }
+        },
+        {
+          "id": "1706.03762",
+          "title": "Attention Is All You Need",
+          "grade": 3,
+          "note": "Seminal paper introducing the Transformer architecture and multi-head attention.",
+          "ranks": {
+            "dense": 2,
+            "keyword": 1,
+            "hybrid": 1
+          }
+        },
+        {
+          "id": "1810.04805",
+          "title": "BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding",
+          "grade": 2,
+          "note": "BERT: Bidirectional Encoder Representations from Transformers.",
+          "ranks": {
+            "dense": 4,
+            "keyword": 4,
+            "hybrid": 4
+          }
+        },
+        {
+          "id": "1910.10683",
+          "title": "Exploring the Limits of Transfer Learning with a Unified Text-to-Text Transformer",
+          "grade": 2,
+          "note": "T5: Unified text-to-text transformer exploration.",
+          "ranks": {
+            "dense": 5,
+            "keyword": 5,
+            "hybrid": 5
+          }
+        },
+        {
+          "id": "2005.11401",
+          "title": "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks",
+          "grade": 1,
+          "note": "RAG paper utilizing sequence-to-sequence transformers.",
+          "ranks": {
+            "dense": 6,
+            "keyword": 7,
+            "hybrid": 7
+          }
+        },
+        {
+          "id": "2006.11239",
+          "title": "Denoising Diffusion Probabilistic Models",
+          "grade": 0,
+          "note": "Diffusion probabilistic models; distinct generative paradigm.",
+          "ranks": {
+            "dense": 8,
+            "keyword": null,
+            "hybrid": 8
+          }
+        },
+        {
+          "id": "2010.11929",
+          "title": "An Image is Worth 16x16 Words: Transformers for Image Recognition at Scale",
+          "grade": 2,
+          "note": "Vision Transformer (ViT) applying self-attention directly to image patches.",
+          "ranks": {
+            "dense": 1,
+            "keyword": 3,
+            "hybrid": 2
+          }
+        }
+      ]
+    },
+    {
+      "domain": "Computer Vision",
+      "query": "Vision transformers for image classification and recognition",
+      "dense": [
+        {
+          "id": "2010.11929",
+          "score": 0.8820026679826979
+        },
+        {
+          "id": "2103.14030",
+          "score": 0.8099628039985756
+        },
+        {
+          "id": "2012.12877",
+          "score": 0.7947711172787076
+        },
+        {
+          "id": "1512.03385",
+          "score": 0.7746627056165185
+        },
+        {
+          "id": "2103.00020",
+          "score": 0.7701642505226922
+        },
+        {
+          "id": "1706.03762",
+          "score": 0.667413340449953
+        },
+        {
+          "id": "2106.09685",
+          "score": 0.647417717827761
+        },
+        {
+          "id": "2005.11401",
+          "score": 0.5630755797451307
+        }
+      ],
+      "scores": {
+        "dense": {
+          "ndcg": 0.9939948506250893,
+          "precision": 0.8,
+          "recall": 1.0
+        },
+        "keyword": {
+          "ndcg": 1.0,
+          "precision": 0.8,
+          "recall": 1.0
+        },
+        "hybrid": {
+          "ndcg": 0.9939948506250893,
+          "precision": 0.8,
+          "recall": 1.0
+        }
+      },
+      "papers": [
+        {
+          "id": "1512.03385",
+          "title": "Deep Residual Learning for Image Recognition",
+          "grade": 1,
+          "note": "ResNet: Baseline convolutional architecture commonly compared against ViTs.",
+          "ranks": {
+            "dense": 4,
+            "keyword": 5,
+            "hybrid": 4
+          }
+        },
+        {
+          "id": "1706.03762",
+          "title": "Attention Is All You Need",
+          "grade": 1,
+          "note": "Transformer architecture originating in NLP, adapted to vision.",
+          "ranks": {
+            "dense": 6,
+            "keyword": 6,
+            "hybrid": 6
+          }
+        },
+        {
+          "id": "2005.11401",
+          "title": "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks",
+          "grade": 0,
+          "note": "RAG text generation; irrelevant to computer vision.",
+          "ranks": {
+            "dense": 8,
+            "keyword": null,
+            "hybrid": 8
+          }
+        },
+        {
+          "id": "2010.11929",
+          "title": "An Image is Worth 16x16 Words: Transformers for Image Recognition at Scale",
+          "grade": 3,
+          "note": "An Image is Worth 16x16 Words: Seminal Vision Transformer (ViT) paper.",
+          "ranks": {
+            "dense": 1,
+            "keyword": 1,
+            "hybrid": 1
+          }
+        },
+        {
+          "id": "2012.12877",
+          "title": "Training data-efficient image transformers & distillation through attention",
+          "grade": 2,
+          "note": "DeiT: Data-efficient image transformers with attention distillation.",
+          "ranks": {
+            "dense": 3,
+            "keyword": 3,
+            "hybrid": 3
+          }
+        },
+        {
+          "id": "2103.00020",
+          "title": "Learning Transferable Visual Models From Natural Language Supervision",
+          "grade": 2,
+          "note": "CLIP: Learning transferable visual representations from natural language.",
+          "ranks": {
+            "dense": 5,
+            "keyword": 4,
+            "hybrid": 5
+          }
+        },
+        {
+          "id": "2103.14030",
+          "title": "Swin Transformer: Hierarchical Vision Transformer using Shifted Windows",
+          "grade": 3,
+          "note": "Swin Transformer: Hierarchical Vision Transformer using shifted windows.",
+          "ranks": {
+            "dense": 2,
+            "keyword": 2,
+            "hybrid": 2
+          }
+        },
+        {
+          "id": "2106.09685",
+          "title": "LoRA: Low-Rank Adaptation of Large Language Models",
+          "grade": 0,
+          "note": "LoRA fine-tuning; irrelevant to visual recognition.",
+          "ranks": {
+            "dense": 7,
+            "keyword": 7,
+            "hybrid": 7
+          }
+        }
+      ]
+    },
+    {
+      "domain": "Model Adaptation & Efficiency",
+      "query": "Parameter-efficient fine-tuning and low-rank adaptation of large language models",
+      "dense": [
+        {
+          "id": "2106.09685",
+          "score": 0.9005282541731632
+        },
+        {
+          "id": "2110.04366",
+          "score": 0.8374706227388931
+        },
+        {
+          "id": "1902.00751",
+          "score": 0.8352403757875929
+        },
+        {
+          "id": "2109.01652",
+          "score": 0.8187989972423148
+        },
+        {
+          "id": "1706.03762",
+          "score": 0.7814179294066006
+        },
+        {
+          "id": "2305.14314",
+          "score": 0.7798502379050635
+        },
+        {
+          "id": "2010.11929",
+          "score": 0.64431549169725
+        },
+        {
+          "id": "2002.05709",
+          "score": 0.6306549856269382
+        }
+      ],
+      "scores": {
+        "dense": {
+          "ndcg": 0.7680725246129131,
+          "precision": 0.6,
+          "recall": 0.75
+        },
+        "keyword": {
+          "ndcg": 0.9451187847342831,
+          "precision": 0.8,
+          "recall": 1.0
+        },
+        "hybrid": {
+          "ndcg": 0.927103336609551,
+          "precision": 0.8,
+          "recall": 1.0
+        }
+      },
+      "papers": [
+        {
+          "id": "1706.03762",
+          "title": "Attention Is All You Need",
+          "grade": 1,
+          "note": "Original transformer architecture; foundational to models being adapted.",
+          "ranks": {
+            "dense": 5,
+            "keyword": 7,
+            "hybrid": 6
+          }
+        },
+        {
+          "id": "1902.00751",
+          "title": "Parameter-Efficient Transfer Learning for NLP",
+          "grade": 2,
+          "note": "Parameter-efficient transfer learning with bottleneck adapter modules.",
+          "ranks": {
+            "dense": 3,
+            "keyword": 3,
+            "hybrid": 3
+          }
+        },
+        {
+          "id": "2002.05709",
+          "title": "A Simple Framework for Contrastive Learning of Visual Representations",
+          "grade": 0,
+          "note": "SimCLR self-supervised learning; irrelevant to LLM fine-tuning.",
+          "ranks": {
+            "dense": 8,
+            "keyword": 6,
+            "hybrid": 7
+          }
+        },
+        {
+          "id": "2010.11929",
+          "title": "An Image is Worth 16x16 Words: Transformers for Image Recognition at Scale",
+          "grade": 0,
+          "note": "Vision Transformer architecture; irrelevant to parameter-efficient fine-tuning.",
+          "ranks": {
+            "dense": 7,
+            "keyword": 8,
+            "hybrid": 8
+          }
+        },
+        {
+          "id": "2106.09685",
+          "title": "LoRA: Low-Rank Adaptation of Large Language Models",
+          "grade": 3,
+          "note": "LoRA: Low-Rank Adaptation of Large Language Models.",
+          "ranks": {
+            "dense": 1,
+            "keyword": 1,
+            "hybrid": 1
+          }
+        },
+        {
+          "id": "2109.01652",
+          "title": "Finetuned Language Models Are Zero-Shot Learners",
+          "grade": 1,
+          "note": "Scaling and fine-tuning analysis across dense language models.",
+          "ranks": {
+            "dense": 4,
+            "keyword": 5,
+            "hybrid": 4
+          }
+        },
+        {
+          "id": "2110.04366",
+          "title": "Towards a Unified View of Parameter-Efficient Transfer Learning",
+          "grade": 2,
+          "note": "Prefix-Tuning: Optimizing continuous prompts for language generation.",
+          "ranks": {
+            "dense": 2,
+            "keyword": 2,
+            "hybrid": 2
+          }
+        },
+        {
+          "id": "2305.14314",
+          "title": "QLoRA: Efficient Finetuning of Quantized LLMs",
+          "grade": 3,
+          "note": "QLoRA: Efficient finetuning of quantized LLMs with low-rank adapters.",
+          "ranks": {
+            "dense": 6,
+            "keyword": 4,
+            "hybrid": 5
+          }
+        }
+      ]
+    },
+    {
+      "domain": "Self-Supervised Learning",
+      "query": "Self-supervised visual representation learning with contrastive methods",
+      "dense": [
+        {
+          "id": "2002.05709",
+          "score": 0.8922446173815526
+        },
+        {
+          "id": "1911.05722",
+          "score": 0.8310344498450868
+        },
+        {
+          "id": "1807.03748",
+          "score": 0.7996182878048533
+        },
+        {
+          "id": "2006.07733",
+          "score": 0.7943214351931406
+        },
+        {
+          "id": "2103.00020",
+          "score": 0.7842357477177322
+        },
+        {
+          "id": "1512.03385",
+          "score": 0.7385356845905341
+        },
+        {
+          "id": "2106.09685",
+          "score": 0.6382435368331508
+        },
+        {
+          "id": "2005.11401",
+          "score": 0.6152127435477265
+        }
+      ],
+      "scores": {
+        "dense": {
+          "ndcg": 1.0,
+          "precision": 1.0,
+          "recall": 1.0
+        },
+        "keyword": {
+          "ndcg": 0.9659238902765536,
+          "precision": 1.0,
+          "recall": 1.0
+        },
+        "hybrid": {
+          "ndcg": 1.0,
+          "precision": 1.0,
+          "recall": 1.0
+        }
+      },
+      "papers": [
+        {
+          "id": "1512.03385",
+          "title": "Deep Residual Learning for Image Recognition",
+          "grade": 1,
+          "note": "ResNet: Primary backbone network used in SimCLR and MoCo evaluations.",
+          "ranks": {
+            "dense": 6,
+            "keyword": 6,
+            "hybrid": 6
+          }
+        },
+        {
+          "id": "1807.03748",
+          "title": "Representation Learning with Contrastive Predictive Coding",
+          "grade": 2,
+          "note": "Contrastive Predictive Coding (CPC) for representation learning.",
+          "ranks": {
+            "dense": 3,
+            "keyword": 4,
+            "hybrid": 4
+          }
+        },
+        {
+          "id": "1911.05722",
+          "title": "Momentum Contrast for Unsupervised Visual Representation Learning",
+          "grade": 3,
+          "note": "MoCo: Momentum Contrast for Unsupervised Visual Representation Learning.",
+          "ranks": {
+            "dense": 2,
+            "keyword": 3,
+            "hybrid": 2
+          }
+        },
+        {
+          "id": "2002.05709",
+          "title": "A Simple Framework for Contrastive Learning of Visual Representations",
+          "grade": 3,
+          "note": "SimCLR: A Simple Framework for Contrastive Learning of Visual Representations.",
+          "ranks": {
+            "dense": 1,
+            "keyword": 1,
+            "hybrid": 1
+          }
+        },
+        {
+          "id": "2005.11401",
+          "title": "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks",
+          "grade": 0,
+          "note": "RAG text generation; irrelevant to visual contrastive learning.",
+          "ranks": {
+            "dense": 8,
+            "keyword": null,
+            "hybrid": 8
+          }
+        },
+        {
+          "id": "2006.07733",
+          "title": "Bootstrap your own latent: A new approach to self-supervised Learning",
+          "grade": 2,
+          "note": "BYOL: Self-supervised learning without negative pairs.",
+          "ranks": {
+            "dense": 4,
+            "keyword": 2,
+            "hybrid": 3
+          }
+        },
+        {
+          "id": "2103.00020",
+          "title": "Learning Transferable Visual Models From Natural Language Supervision",
+          "grade": 2,
+          "note": "CLIP: Contrastive language-image pre-training for transferable representations.",
+          "ranks": {
+            "dense": 5,
+            "keyword": 5,
+            "hybrid": 5
+          }
+        },
+        {
+          "id": "2106.09685",
+          "title": "LoRA: Low-Rank Adaptation of Large Language Models",
+          "grade": 0,
+          "note": "LoRA fine-tuning; irrelevant to visual representation learning.",
+          "ranks": {
+            "dense": 7,
+            "keyword": null,
+            "hybrid": 7
+          }
+        }
+      ]
+    },
+    {
+      "domain": "Alignment & Preference Learning",
+      "query": "Direct preference optimization and reinforcement learning from human feedback",
+      "dense": [
+        {
+          "id": "2305.18290",
+          "score": 0.8490799127659971
+        },
+        {
+          "id": "2302.08582",
+          "score": 0.8049189195959263
+        },
+        {
+          "id": "2203.02155",
+          "score": 0.7601667648588167
+        },
+        {
+          "id": "2106.09685",
+          "score": 0.662740137661101
+        },
+        {
+          "id": "2005.11401",
+          "score": 0.6437285831233374
+        },
+        {
+          "id": "2006.11239",
+          "score": 0.6120834477891813
+        },
+        {
+          "id": "1706.03762",
+          "score": 0.6074326402500614
+        },
+        {
+          "id": "1512.03385",
+          "score": 0.5911295362294181
+        }
+      ],
+      "scores": {
+        "dense": {
+          "ndcg": 0.9363759000898353,
+          "precision": 0.4,
+          "recall": 1.0
+        },
+        "keyword": {
+          "ndcg": 0.9651194532279319,
+          "precision": 0.4,
+          "recall": 1.0
+        },
+        "hybrid": {
+          "ndcg": 0.996450709094314,
+          "precision": 0.4,
+          "recall": 1.0
+        }
+      },
+      "papers": [
+        {
+          "id": "1512.03385",
+          "title": "Deep Residual Learning for Image Recognition",
+          "grade": 0,
+          "note": "ResNet computer vision; unrelated to preference optimization.",
+          "ranks": {
+            "dense": 8,
+            "keyword": 4,
+            "hybrid": 4
+          }
+        },
+        {
+          "id": "1706.03762",
+          "title": "Attention Is All You Need",
+          "grade": 0,
+          "note": "Attention Is All You Need; architectural foundation without preference learning.",
+          "ranks": {
+            "dense": 7,
+            "keyword": null,
+            "hybrid": 8
+          }
+        },
+        {
+          "id": "2005.11401",
+          "title": "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks",
+          "grade": 0,
+          "note": "RAG paper; unrelated to alignment or preference optimization.",
+          "ranks": {
+            "dense": 5,
+            "keyword": null,
+            "hybrid": 6
+          }
+        },
+        {
+          "id": "2006.11239",
+          "title": "Denoising Diffusion Probabilistic Models",
+          "grade": 0,
+          "note": "Diffusion probabilistic models; unrelated to RLHF or DPO.",
+          "ranks": {
+            "dense": 6,
+            "keyword": null,
+            "hybrid": 7
+          }
+        },
+        {
+          "id": "2106.09685",
+          "title": "LoRA: Low-Rank Adaptation of Large Language Models",
+          "grade": 1,
+          "note": "LoRA fine-tuning method frequently used in RLHF policy optimization.",
+          "ranks": {
+            "dense": 4,
+            "keyword": null,
+            "hybrid": 5
+          }
+        },
+        {
+          "id": "2203.02155",
+          "title": "Training language models to follow instructions with human feedback",
+          "grade": 3,
+          "note": "InstructGPT: Training language models to follow instructions with human feedback (RLHF).",
+          "ranks": {
+            "dense": 3,
+            "keyword": 2,
+            "hybrid": 2
+          }
+        },
+        {
+          "id": "2302.08582",
+          "title": "Pretraining Language Models with Human Preferences",
+          "grade": 1,
+          "note": "Survey on evaluation of LLMs including alignment and human preference metrics.",
+          "ranks": {
+            "dense": 2,
+            "keyword": 3,
+            "hybrid": 3
+          }
+        },
+        {
+          "id": "2305.18290",
+          "title": "Direct Preference Optimization: Your Language Model is Secretly a Reward Model",
+          "grade": 3,
+          "note": "Direct Preference Optimization (DPO): Bypassing reward model training for LLM alignment.",
+          "ranks": {
+            "dense": 1,
+            "keyword": 1,
+            "hybrid": 1
+          }
+        }
+      ]
+    },
+    {
+      "domain": "Generative Diffusion Models",
+      "query": "Diffusion models for high-resolution image synthesis and generation",
+      "dense": [
+        {
+          "id": "2112.10752",
+          "score": 0.883478993043391
+        },
+        {
+          "id": "2010.02502",
+          "score": 0.8315039160210304
+        },
+        {
+          "id": "2006.11239",
+          "score": 0.82046050389703
+        },
+        {
+          "id": "1406.2661",
+          "score": 0.700023338649206
+        },
+        {
+          "id": "2010.11929",
+          "score": 0.690930295825
+        },
+        {
+          "id": "1706.03762",
+          "score": 0.6432374429632062
+        },
+        {
+          "id": "2106.09685",
+          "score": 0.6267878216511934
+        },
+        {
+          "id": "2005.11401",
+          "score": 0.6048664552909953
+        }
+      ],
+      "scores": {
+        "dense": {
+          "ndcg": 0.9607618369839247,
+          "precision": 0.6,
+          "recall": 1.0
+        },
+        "keyword": {
+          "ndcg": 0.9967166296573448,
+          "precision": 0.6,
+          "recall": 1.0
+        },
+        "hybrid": {
+          "ndcg": 1.0,
+          "precision": 0.6,
+          "recall": 1.0
+        }
+      },
+      "papers": [
+        {
+          "id": "1406.2661",
+          "title": "Generative Adversarial Networks",
+          "grade": 1,
+          "note": "Generative Adversarial Networks (GANs); classical baseline for generative imaging.",
+          "ranks": {
+            "dense": 4,
+            "keyword": 5,
+            "hybrid": 4
+          }
+        },
+        {
+          "id": "1706.03762",
+          "title": "Attention Is All You Need",
+          "grade": 0,
+          "note": "Transformer architecture; foundational but not a diffusion generative model.",
+          "ranks": {
+            "dense": 6,
+            "keyword": 8,
+            "hybrid": 7
+          }
+        },
+        {
+          "id": "2005.11401",
+          "title": "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks",
+          "grade": 0,
+          "note": "RAG for NLP; unrelated to generative imaging.",
+          "ranks": {
+            "dense": 8,
+            "keyword": 4,
+            "hybrid": 6
+          }
+        },
+        {
+          "id": "2006.11239",
+          "title": "Denoising Diffusion Probabilistic Models",
+          "grade": 3,
+          "note": "DDPM: Denoising Diffusion Probabilistic Models for high-fidelity image generation.",
+          "ranks": {
+            "dense": 3,
+            "keyword": 2,
+            "hybrid": 2
+          }
+        },
+        {
+          "id": "2010.02502",
+          "title": "Denoising Diffusion Implicit Models",
+          "grade": 2,
+          "note": "DDIM: Non-Markovian denoising diffusion implicit models for fast sampling.",
+          "ranks": {
+            "dense": 2,
+            "keyword": 3,
+            "hybrid": 3
+          }
+        },
+        {
+          "id": "2010.11929",
+          "title": "An Image is Worth 16x16 Words: Transformers for Image Recognition at Scale",
+          "grade": 0,
+          "note": "Vision Transformer; discriminative vision model, not diffusion generation.",
+          "ranks": {
+            "dense": 5,
+            "keyword": 6,
+            "hybrid": 5
+          }
+        },
+        {
+          "id": "2106.09685",
+          "title": "LoRA: Low-Rank Adaptation of Large Language Models",
+          "grade": 0,
+          "note": "LoRA adaptation; unrelated to diffusion imaging.",
+          "ranks": {
+            "dense": 7,
+            "keyword": 7,
+            "hybrid": 8
+          }
+        },
+        {
+          "id": "2112.10752",
+          "title": "High-Resolution Image Synthesis with Latent Diffusion Models",
+          "grade": 3,
+          "note": "Latent Diffusion Models (Stable Diffusion) for high-resolution image synthesis.",
+          "ranks": {
+            "dense": 1,
+            "keyword": 1,
+            "hybrid": 1
+          }
+        }
+      ]
+    },
+    {
+      "domain": "Graph Representation Learning",
+      "query": "Graph neural networks for relational learning and molecular property prediction",
+      "dense": [
+        {
+          "id": "1706.02216",
+          "score": 0.777267136986983
+        },
+        {
+          "id": "1609.02907",
+          "score": 0.775842441023731
+        },
+        {
+          "id": "1710.10903",
+          "score": 0.7492744142251634
+        },
+        {
+          "id": "1810.00826",
+          "score": 0.7483416819593399
+        },
+        {
+          "id": "1512.03385",
+          "score": 0.6283338944510022
+        },
+        {
+          "id": "1706.03762",
+          "score": 0.6261733725047426
+        },
+        {
+          "id": "2006.11239",
+          "score": 0.6226710115704003
+        },
+        {
+          "id": "2010.11929",
+          "score": 0.6014197866660718
+        }
+      ],
+      "scores": {
+        "dense": {
+          "ndcg": 0.836465302843712,
+          "precision": 0.8,
+          "recall": 1.0
+        },
+        "keyword": {
+          "ndcg": 0.781584087577995,
+          "precision": 0.8,
+          "recall": 1.0
+        },
+        "hybrid": {
+          "ndcg": 0.781584087577995,
+          "precision": 0.8,
+          "recall": 1.0
+        }
+      },
+      "papers": [
+        {
+          "id": "1512.03385",
+          "title": "Deep Residual Learning for Image Recognition",
+          "grade": 0,
+          "note": "ResNet; grid-based CNN, not graph relational learning.",
+          "ranks": {
+            "dense": 5,
+            "keyword": 5,
+            "hybrid": 5
+          }
+        },
+        {
+          "id": "1609.02907",
+          "title": "Semi-Supervised Classification with Graph Convolutional Networks",
+          "grade": 3,
+          "note": "Semi-Supervised Classification with Graph Convolutional Networks (GCN).",
+          "ranks": {
+            "dense": 2,
+            "keyword": 3,
+            "hybrid": 3
+          }
+        },
+        {
+          "id": "1706.02216",
+          "title": "Inductive Representation Learning on Large Graphs",
+          "grade": 2,
+          "note": "Inductive Representation Learning on Large Graphs (GraphSAGE).",
+          "ranks": {
+            "dense": 1,
+            "keyword": 2,
+            "hybrid": 1
+          }
+        },
+        {
+          "id": "1706.03762",
+          "title": "Attention Is All You Need",
+          "grade": 1,
+          "note": "Transformer self-attention; conceptually related to graph attention.",
+          "ranks": {
+            "dense": 6,
+            "keyword": 6,
+            "hybrid": 6
+          }
+        },
+        {
+          "id": "1710.10903",
+          "title": "Graph Attention Networks",
+          "grade": 3,
+          "note": "Graph Attention Networks (GAT) incorporating self-attention on graph nodes.",
+          "ranks": {
+            "dense": 3,
+            "keyword": 4,
+            "hybrid": 4
+          }
+        },
+        {
+          "id": "1810.00826",
+          "title": "How Powerful are Graph Neural Networks?",
+          "grade": 2,
+          "note": "How Powerful are Graph Neural Networks? (Weisfeiler-Lehman / GIN framework).",
+          "ranks": {
+            "dense": 4,
+            "keyword": 1,
+            "hybrid": 2
+          }
+        },
+        {
+          "id": "2006.11239",
+          "title": "Denoising Diffusion Probabilistic Models",
+          "grade": 0,
+          "note": "Diffusion models; unrelated to graph representation learning.",
+          "ranks": {
+            "dense": 7,
+            "keyword": null,
+            "hybrid": 8
+          }
+        },
+        {
+          "id": "2010.11929",
+          "title": "An Image is Worth 16x16 Words: Transformers for Image Recognition at Scale",
+          "grade": 0,
+          "note": "Vision Transformer; unrelated to graph neural networks or molecules.",
+          "ranks": {
+            "dense": 8,
+            "keyword": 7,
+            "hybrid": 7
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -143,3 +143,14 @@ article, aside, section { overflow-wrap: anywhere; min-width: 0; }
   padding: 0.15em 0.45em;
   color: var(--color-accent);
 }
+
+@media (max-width: 390px) {
+  .masthead nav { gap: 8px; }
+  .nav-item { font-size: 12px; gap: 2px; }
+  .nav-item span { padding: 1px 3px; }
+  .brand { font-size: 21px; }
+  .brand svg { width: 19px; }
+}
+@media (max-width: 350px) {
+  .brand svg { display: none; }
+}
