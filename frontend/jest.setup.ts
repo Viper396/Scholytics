@@ -43,3 +43,13 @@ jest.mock('react-markdown', () => {
     return React.createElement('div', { 'data-testid': 'markdown' }, children);
   };
 });
+
+afterEach(() => {
+  window.history.replaceState(null, "", "/");
+});
+
+// jsdom does not implement the native modal dialog methods.
+if (typeof HTMLDialogElement.prototype.showModal !== "function") {
+  HTMLDialogElement.prototype.showModal = function () { this.open = true; };
+  HTMLDialogElement.prototype.close = function () { this.open = false; };
+}

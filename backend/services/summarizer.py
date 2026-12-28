@@ -137,7 +137,13 @@ def summarize_multiple(papers: list[dict]) -> list[dict]:
 	return summarized_papers
 
 
-_CITATION_REGEX = re.compile(r"\[SOURCE\s*(\d+)\]", re.IGNORECASE)
+# Match bracketed IDs, parenthesized source labels, and grouped references.
+# Bare numbers in parentheses are often years, so require a label there.
+_CITATION_REGEX = re.compile(
+	r"\[\s*(?:SOURCE\s*)?\d{1,6}(?:\s*[,;]\s*(?:SOURCE\s*)?\d{1,6})*\s*\]"
+	r"|\(\s*SOURCE\s*\d{1,6}(?:\s*[,;]\s*(?:SOURCE\s*)?\d{1,6})*\s*\)",
+	re.IGNORECASE,
+)
 
 
 def build_source_records(
@@ -187,7 +193,7 @@ def validate_citations(
 	valid_source_indices: set[int],
 ) -> dict[str, Any]:
 	"""
-	Scan synthesis text and validate every [SOURCE N] reference.
+	Validate citation IDs against the supplied source records.
 
 	Returns
 	-------
@@ -198,7 +204,7 @@ def validate_citations(
 		citation_count: total citation occurrences
 	"""
 	matches = _CITATION_REGEX.findall(text)
-	cited_indices = [int(m) for m in matches]
+	cited_indices = [int(n) for group in matches for n in re.findall(r"\d+", group)]
 
 	valid_found: set[int] = set()
 	invalid_found: set[int] = set()
@@ -253,7 +259,7 @@ def generate_search_summary(query: str, papers: list[dict]) -> Generator[str, No
 		"Strict Grounding Rules:\n"
 		"1. Ground every substantive statement in the provided [SOURCE N] abstracts.\n"
 		"2. Every paper-specific finding, claim, or methodology MUST include an inline citation [SOURCE N] "
-		"(e.g., '[SOURCE 1]' or '[SOURCE 1, SOURCE 2]').\n"
+		"(e.g., '[SOURCE 1]' or '[SOURCE 1] [SOURCE 2]').\n"
 		"3. Clearly distinguish empirical evidence from author claims or proposed interpretations.\n"
 		"4. Acknowledge disagreement or divergence when papers report differing conclusions, metrics, or methods.\n"
 		"5. Explicitly state when the retrieved papers do NOT support a conclusion or do not address an aspect of the query.\n"

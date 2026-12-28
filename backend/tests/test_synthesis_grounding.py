@@ -173,3 +173,12 @@ class TestSynthesisStreamingGrounding:
         body = response.text
         assert "event: error" in body
         assert "Groq authentication failed" in body
+
+
+def test_citation_variants_and_groups():
+    result = summarizer.validate_citations(
+        "Paper (2024) (SOURCE 1) [2] [source 1, SOURCE 3] (Source 2; 99)", {1, 2, 3}
+    )
+    assert result["cited_sources"] == [1, 2, 3]
+    assert result["invalid_citations"] == [99]
+    assert result["citation_count"] == 6

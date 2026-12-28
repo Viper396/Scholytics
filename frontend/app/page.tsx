@@ -11,6 +11,10 @@ import React, {
 import TopicIndex from "../components/TopicIndex";
 import { GRAPH_LIMIT, loadGraphSelection, saveGraphSelection } from "../components/graphSelection";
 import { searchPapers } from "./searchPapers";
+import {
+  AVAILABLE_CATEGORIES, CURRENT_YEAR, LIMITS, MIN_YEAR,
+  loadRecent, parseSearch, saveRecent, searchParams,
+} from "./searchHistory";
 import Nav from "../components/Nav";
 import PaperCard, { PaperResult } from "../components/PaperCard";
 import SynthesisPanel, {
@@ -48,17 +52,6 @@ type ReadingListEntry = {
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 
-const AVAILABLE_CATEGORIES = [
-  "cs.AI",
-  "cs.CL",
-  "cs.CV",
-  "cs.LG",
-  "cs.RO",
-  "stat.ML",
-];
-
-const CURRENT_YEAR = new Date().getFullYear();
-const MIN_YEAR = 2015;
 const READING_LIST_STORAGE_KEY = "scholytics.readingList";
 
 // ─── Storage Helpers ──────────────────────────────────────────────────────────
@@ -162,9 +155,36 @@ function ReadingListPanel({
   onClear: () => void;
   onClose: () => void;
 }) {
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    const dialog = dialogRef.current!;
+    const opener = document.activeElement;
+    const overflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    dialog.showModal();
+    return () => {
+      dialog.close();
+      document.body.style.overflow = overflow;
+      if (opener instanceof HTMLElement) opener.focus({ preventScroll: true });
+    };
+  }, []);
+
   return (
-    <aside
-      className="fixed inset-y-0 right-0 z-50 flex w-full max-w-md flex-col border-l border-line bg-panel p-6 shadow-2xl"
+    <dialog ref={dialogRef}
+      onKeyDown={event => {
+        if (event.key !== "Tab") return;
+        const controls = event.currentTarget.querySelectorAll<HTMLElement>("button:enabled, a[href]");
+        const first = controls[0];
+        const last = controls[controls.length - 1];
+        if (event.target === (event.shiftKey ? first : last)) {
+          event.preventDefault();
+          (event.shiftKey ? last : first).focus();
+        }
+      }}
+      onClick={event => {
+        if (event.target === event.currentTarget && event.clientX < event.currentTarget.getBoundingClientRect().left) onClose();
+      }}
+      className="reading-drawer fixed inset-y-0 right-0 z-50 flex w-full max-w-md flex-col border-l border-line bg-panel p-6 shadow-2xl"
       role="dialog"
       aria-label="Saved papers reading list"
     >
@@ -257,7 +277,7 @@ function ReadingListPanel({
           </button>
         </div>
       )}
-    </aside>
+    </dialog>
   );
 }
 
@@ -301,6 +321,9 @@ export default function Home() {
 
   // Reading list state
   const [readingList, setReadingList] = useState<ReadingListEntry[]>([]);
+  const [recent, setRecent] = useState<string[]>([]);
+  const [activeParams, setActiveParams] = useState("");
+  const [linkStatus, setLinkStatus] = useState("Copy search link");
   const [showReadingList, setShowReadingList] = useState(false);
 
   // Refs for tracking search and stream cancellation
@@ -316,6 +339,7 @@ export default function Home() {
   useEffect(() => {
     setSelectedForGraph(loadGraphSelection());
     setReadingList(loadReadingList());
+    setRecent(loadRecent());
     setStorageReady(true);
     return () => {
       searchAbortRef.current?.abort();
@@ -384,6 +408,10 @@ export default function Home() {
       const trimmed = searchQuery.trim();
       if (!trimmed) return;
 
+      const params = searchParams(trimmed, year, cats, maxR);
+      window.history.replaceState(null, "", "/?" + params);
+      setActiveParams(params);
+      setLinkStatus("Copy search link");
       cancelActiveSynthesis();
       setSelectedForCompare([]);
       setComparisonResult(null);
@@ -404,6 +432,7 @@ export default function Home() {
         setHasSearched(true);
         setActiveQuery(trimmed);
         setErrorMessage(null);
+        setRecent(saveRecent(params));
         setResults(cached.results);
         setRankingNote(cached.ranking_note || null);
         return;
@@ -445,6 +474,7 @@ export default function Home() {
           if (oldest) searchCacheRef.current.delete(oldest);
         }
         searchCacheRef.current.set(cacheKey, data);
+        setRecent(saveRecent(params));
         setResults(data.results);
         setRankingNote(data.ranking_note || null);
       } catch (error) {
@@ -463,6 +493,34 @@ export default function Home() {
     },
     [yearFrom, selectedCategories, maxResults, buildCacheKey, cancelActiveSynthesis],
   );
+
+  const restore = useCallback((params: string) => {
+    const saved = parseSearch(params);
+    if (!saved) return;
+    setQueryInput(saved.query);
+    setYearFrom(saved.year);
+    setSelectedCategories(saved.categories);
+    setMaxResults(saved.limit);
+    void runSearch(saved.query, saved.year, saved.categories, saved.limit);
+  }, [runSearch]);
+
+  // Restore a deep link once, without resubmitting when a filter is edited.
+  const restoreInitial = useRef(restore);
+  useEffect(() => {
+    const params = window.location.search;
+    if (!params) return;
+    const timer = window.setTimeout(() => restoreInitial.current(params), 0);
+    return () => window.clearTimeout(timer);
+  }, []);
+
+  async function copySearchLink() {
+    try {
+      await navigator.clipboard.writeText(window.location.origin + "/?" + activeParams);
+      setLinkStatus("Link copied");
+    } catch {
+      setLinkStatus("Copy URL from address bar");
+    }
+  }
 
   function handleSearchSubmit(event: FormEvent) {
     event.preventDefault();
@@ -489,6 +547,8 @@ export default function Home() {
   }
 
   function resetSearch() {
+    window.history.replaceState(null, "", "/");
+    setActiveParams("");
     searchAbortRef.current?.abort();
     searchRequestIdRef.current++;
     cancelActiveSynthesis();
@@ -840,18 +900,13 @@ export default function Home() {
       <Nav
         selectedIds={selectedForGraph}
         savedCount={readingList.length}
+        search={activeParams}
         onHome={resetSearch}
         onOpenSaved={() => setShowReadingList(true)}
       />
 
       {/* Reading list overlay */}
       {showReadingList && (
-        <>
-          <div
-            className="fixed inset-0 z-40 bg-paper/80 backdrop-blur-sm"
-            onClick={() => setShowReadingList(false)}
-            aria-hidden="true"
-          />
           <ReadingListPanel
             list={readingList}
             onRemove={(id) => {
@@ -867,7 +922,6 @@ export default function Home() {
             }}
             onClose={() => setShowReadingList(false)}
           />
-        </>
       )}
 
       {/* Main Workspace Container */}
@@ -903,7 +957,7 @@ export default function Home() {
                 )}
               </select>
               <select aria-label="Result count" value={maxResults} onChange={e => setMaxResults(Number(e.target.value))}>
-                {[5, 10, 15, 20, 25].map(n => <option key={n} value={n}>{n} papers</option>)}
+                {LIMITS.map(n => <option key={n} value={n}>{n} papers</option>)}
               </select>
               <div role="group" aria-label="Research category filters">
                 {AVAILABLE_CATEGORIES.map(category => {
@@ -924,6 +978,18 @@ export default function Home() {
               {hasSearched && <button type="button" onClick={resetSearch}>New search</button>}
             </div>
           </form>
+          {showEmptyPrompt && recent.length > 0 && (
+            <div className="recent" aria-label="Recent searches" role="group">
+              <span>Recent</span>
+              {recent.map(params => {
+                const item = parseSearch(params)!;
+                const label = [item.query, ...item.categories, item.year > MIN_YEAR && item.year + "+",
+                  item.limit !== 10 && item.limit + " papers"].filter(Boolean).join(" · ");
+                return <button key={params} title={label} onClick={() => restore(params)}>{label}</button>;
+              })}
+              <button onClick={() => setRecent(saveRecent())}>Clear history</button>
+            </div>
+          )}
         </section>
         <div className="w-full">
           {/* Targeted Screen Reader Live Status Region */}
@@ -1001,10 +1067,20 @@ export default function Home() {
           {/* Results: Two-Column Workspace (Desktop) / Stacked (Mobile) */}
           {!isLoading && !errorMessage && results.length > 0 && (
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-              {/* Left Column: Ranked Paper List (~2/3 width) */}
+              <div className="mobile-tools lg:hidden" role="group" aria-label="Paper tools">
+                <button onClick={() => {
+                  if (!synthesisText && !isSynthesizing) void generateSynthesis();
+                  document.getElementById("tools")?.scrollIntoView();
+                }}>{isSynthesizing ? "Synthesizing…" : synthesisText ? "View synthesis" : "Synthesize"}</button>
+                <button disabled={isComparing} onClick={() => {
+                  if (selectedForCompare.length >= 2) void generateComparison();
+                  else document.getElementById("comparison-options")?.scrollIntoView();
+                }}>Compare ({selectedForCompare.length}/4)</button>
+                <button onClick={() => document.getElementById("papers")?.scrollIntoView()}>Papers ↑</button>
+              </div>
               <section
                 className="lg:col-span-8 flex flex-col gap-6"
-                aria-label="Search results list"
+                id="papers" aria-label="Search results list"
               >
                 {/* Results Header */}
                 <div className="flex flex-col gap-1 pb-3 border-b border-line">
@@ -1014,6 +1090,7 @@ export default function Home() {
                   <p className="text-xs sm:text-sm text-muted">
                     {results.length} {results.length === 1 ? "paper" : "papers"}
                     {rankingNote ? " · arXiv order" : " · Ranked by relevance"}
+                    <button onClick={copySearchLink} className="ml-3 text-accent underline" aria-live="polite">{linkStatus}</button>
                   </p>
                 </div>
 
@@ -1044,7 +1121,7 @@ export default function Home() {
               {/* Right Column: Sticky Rail (~1/3 width) with Synthesis & Compare */}
               <aside
                 className="lg:col-span-4 flex flex-col gap-5 lg:sticky lg:top-4"
-                aria-label="Research context and tools"
+                id="tools" aria-label="Research context and tools"
               >
                 {/* Card 1: Research synthesis */}
                 <SynthesisPanel
@@ -1068,7 +1145,7 @@ export default function Home() {
                 {/* Card 2: Compare papers */}
                 <div
                   className="rounded-xl border border-line bg-panel p-5 shadow-sm flex flex-col gap-3"
-                  aria-label="Paper comparison selector"
+                  id="comparison-options" aria-label="Paper comparison selector"
                 >
                   <div className="flex items-center justify-between">
                     <h3 className="text-base font-bold text-ink">

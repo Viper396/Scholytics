@@ -217,7 +217,7 @@ describe('Search and Synthesis Audit Workflows', () => {
       expect(screen.getByText(/Grounding Sources \(1 retrieved papers\)/i)).toBeInTheDocument();
       expect(screen.getByRole('link', { name: /Grounding reference: \[SOURCE 1\]/i })).toBeInTheDocument();
       expect(screen.getByText(/quantum systems exhibit speedups\./i)).toBeInTheDocument();
-      expect(screen.getByText(/Citations Verified/i)).toBeInTheDocument();
+      expect(screen.getByText(/Matched source IDs/i)).toBeInTheDocument();
     });
   });
 

@@ -32,6 +32,39 @@ export type ComparisonMatrixProps = {
   onRetry: () => void;
 };
 
+const dimensions = [
+  ["Objective", "research_question"],
+  ["Proposed method", "method"],
+  ["Datasets / setup", "datasets_or_setup"],
+  ["Reported findings", "reported_findings"],
+  ["Author limitations", "limitations"],
+] as const;
+
+function ComparisonCards({ papers }: { papers: ComparisonPaper[] }) {
+  return (
+    <div className="space-y-3">
+      {papers.map((paper, index) => (
+        <article key={paper.arxiv_id} className="rounded-lg border border-line bg-paper p-3 text-sm">
+          <div className="flex justify-between text-xs text-accent">
+            <a href={paper.entry_url} target="_blank" rel="noreferrer">arXiv {paper.arxiv_id} ↗</a>
+            {paper.pdf_url && <a href={paper.pdf_url} target="_blank" rel="noreferrer">PDF ↗</a>}
+          </div>
+          <h3 className="my-2 text-lg font-bold leading-tight">{index + 1}. {paper.title}</h3>
+          <p className="text-xs text-muted">{[paper.published?.slice(0, 4), paper.authors[0]].filter(Boolean).join(" · ")}</p>
+          <dl>
+            {dimensions.map(([label, key]) => (
+              <div key={key} className="mt-3 border-t border-line pt-2">
+                <dt className="font-semibold text-accent">{label}</dt>
+                <dd className="mt-1">{paper[key]}</dd>
+              </div>
+            ))}
+          </dl>
+        </article>
+      ))}
+    </div>
+  );
+}
+
 export default function ComparisonMatrix({
   isComparing,
   comparisonError,
@@ -39,6 +72,16 @@ export default function ComparisonMatrix({
   onClose,
   onRetry,
 }: ComparisonMatrixProps) {
+  const [compact, setCompact] = React.useState(false);
+  React.useEffect(() => {
+    const mobile = window.matchMedia?.("(max-width: 800px)");
+    if (!mobile) return;
+    const update = () => setCompact(mobile.matches);
+    update();
+    mobile.addEventListener("change", update);
+    return () => mobile.removeEventListener("change", update);
+  }, []);
+
   return (
     <section
       className="mb-8 rounded-xl border border-line bg-panel p-5 sm:p-6 shadow-lg transition-all"
@@ -112,7 +155,7 @@ export default function ComparisonMatrix({
       {/* Comparison Results */}
       {comparisonResult && !isComparing && (
         <div className="space-y-5">
-          {/* Dimensional Comparison Table with Horizontal Scroll */}
+          {compact ? <ComparisonCards papers={comparisonResult.papers} /> : (
           <div className="overflow-x-auto rounded-lg border border-line bg-paper">
             <table className="w-full min-w-[720px] border-collapse text-left text-xs">
               <thead>
@@ -262,6 +305,7 @@ export default function ComparisonMatrix({
               </tbody>
             </table>
           </div>
+          )}
 
           {/* Synthesized Cross-Paper Analysis */}
           <div className="grid grid-cols-1 gap-4 md:grid-cols-3">

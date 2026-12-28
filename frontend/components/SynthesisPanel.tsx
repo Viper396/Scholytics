@@ -56,7 +56,33 @@ export default function SynthesisPanel({
   onGenerateComparison,
   onCopySynthesis,
 }: SynthesisPanelProps) {
-  const [sourcesOpen, setSourcesOpen] = useState(false);
+  const [sourcesOpen, setSourcesOpen] = useState(true);
+  // Keep the supported forms in sync with validate_citations in summarizer.py.
+  function references(children: React.ReactNode) {
+    const citation = /(\[\s*(?:SOURCE\s*)?\d{1,6}(?:\s*[,;]\s*(?:SOURCE\s*)?\d{1,6})*\s*\]|\(\s*SOURCE\s*\d{1,6}(?:\s*[,;]\s*(?:SOURCE\s*)?\d{1,6})*\s*\))/gi;
+    return React.Children.map(children, child => {
+      if (typeof child !== "string") return child;
+      return child.split(citation).map((part, index) => {
+        if (index % 2 === 0) return part;
+        const ids = part.match(/\d+/g) ?? [];
+        return ids.map((value, offset) => {
+          const id = Number(value);
+          const key = index + "-" + offset;
+          if (!synthesisSources.some(source => source.source_index === id)) {
+            return <span key={key} className="text-rose-800" title="Unknown source">[SOURCE {id}]</span>;
+          }
+          return (
+            <a key={key} href={"#source-" + id} aria-label={"Grounding reference: [SOURCE " + id + "]"}
+              className="mx-0.5 rounded bg-accent/15 px-1 font-mono text-xs font-bold"
+              onClick={() => setSourcesOpen(true)}>
+              [{id}]
+            </a>
+          );
+        });
+      });
+    });
+  }
+
   const paperCountUsed = Math.min(resultsLength, 5);
 
   return (
@@ -95,53 +121,13 @@ export default function SynthesisPanel({
       {(synthesisText || isSynthesizing) && (
         <div className="synthesis-prose text-sm leading-relaxed text-ink space-y-2">
           <ReactMarkdown
+            skipHtml
+            disallowedElements={["img"]}
             components={{
-              p: ({ children }) => {
-                return (
-                  <p className="text-sm leading-relaxed text-ink">
-                    {React.Children.map(children, (child) => {
-                      if (typeof child !== "string") return child;
-                      const parts = child.split(/(\[SOURCE\s+\d+\]|\[\d+\])/g);
-                      if (parts.length === 1) return child;
-                      return parts.map((part, idx) => {
-                        const sourceMatch =
-                          part.match(/^\[SOURCE\s+(\d+)\]$/) ||
-                          part.match(/^\[(\d+)\]$/);
-                        if (sourceMatch) {
-                          const num = parseInt(sourceMatch[1], 10);
-                          const sourceExists = synthesisSources.some(
-                            (s) => s.source_index === num,
-                          );
-                          if (sourceExists) {
-                            return (
-                              <a
-                                key={idx}
-                                href={`#source-${num}`}
-                                onClick={() => setSourcesOpen(true)}
-                                className="inline-flex items-center px-1 mx-0.5 text-xs font-mono font-bold rounded bg-accent/15 text-accent hover:underline"
-                                title={`Jump to Source ${num}`}
-                                aria-label={`Grounding reference: [SOURCE ${num}]`}
-                              >
-                                [{num}]
-                              </a>
-                            );
-                          }
-                          return (
-                            <span
-                              key={idx}
-                              className="inline-flex items-center px-1 mx-0.5 text-xs font-mono rounded bg-rose-500/10 text-rose-800 border border-rose-500/30"
-                              title={`Unverified citation: ${part}`}
-                            >
-                              {part}
-                            </span>
-                          );
-                        }
-                        return part;
-                      });
-                    })}
-                  </p>
-                );
-              },
+              p: ({ children }) => <p>{references(children)}</p>,
+              li: ({ children }) => <li>{references(children)}</li>,
+              strong: ({ children }) => <strong>{references(children)}</strong>,
+              em: ({ children }) => <em>{references(children)}</em>,
             }}
           >
             {synthesisText}
@@ -161,6 +147,7 @@ export default function SynthesisPanel({
         <div>
           <button
             type="button"
+            aria-expanded={sourcesOpen}
             onClick={() => setSourcesOpen(!sourcesOpen)}
             className="inline-flex items-center gap-1 text-xs font-semibold text-accent hover:text-deep hover:underline"
           >
@@ -173,7 +160,7 @@ export default function SynthesisPanel({
           {/* Grounding Sources List */}
           <div
             className={`mt-3 space-y-2 rounded-lg border border-line bg-wash p-3 text-xs ${
-              sourcesOpen ? "block" : "hidden sm:block"
+              sourcesOpen ? "block" : "hidden"
             }`}
           >
             <div className="flex items-center justify-between pb-1.5 border-b border-line">
@@ -185,9 +172,11 @@ export default function SynthesisPanel({
                   <span className="text-[11px] font-semibold text-rose-800">
                     ⚠ Unverified Citations: [SOURCE {synthesisValidation.invalid_citations.join(", ")}]
                   </span>
+                ) : !synthesisValidation.cited_sources.length ? (
+                  <span className="text-xs text-amber-800">No recognized citations</span>
                 ) : (
                   <span className="text-[11px] font-semibold text-emerald-800">
-                    ✓ Citations Verified ({synthesisValidation.cited_sources.length} sources cited)
+                    Matched source IDs · {synthesisValidation.cited_sources.join(", ")}
                   </span>
                 )
               )}

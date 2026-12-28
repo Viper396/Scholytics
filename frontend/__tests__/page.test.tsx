@@ -48,6 +48,23 @@ describe('Home page - End to End Workflows', () => {
   // -------------------------------------------------------------------------
   // 1. Initial State & Example Queries
   // -------------------------------------------------------------------------
+  it("restores shareable filters, passes them to graph and clears local history", async () => {
+    window.history.replaceState(null, "", "/?q=graph+learning&since=2022&categories=cs.AI&limit=5");
+    (global.fetch as jest.Mock).mockResolvedValue({ok: true, json: async () => mockSearchResults});
+    render(<Home />);
+    await screen.findByText("Quantum Supremacy via Random Circuit Sampling");
+    expect(screen.getByRole("searchbox")).toHaveValue("graph learning");
+    expect(screen.getByLabelText("Result count")).toHaveValue("5");
+    expect(JSON.parse((global.fetch as jest.Mock).mock.calls[0][1].body).filters)
+      .toEqual({date_from: "2022-01-01", categories: ["cs.AI"]});
+    expect(screen.getByRole("link", { name: /graph 0/i })).toHaveAttribute("href", "/graph" + location.search);
+    fireEvent.click(screen.getByRole("link", { name: "Scholytics" }));
+    expect(location.search).toBe("");
+    expect(screen.getByRole("button", {name: /graph learning/})).toBeInTheDocument();
+    fireEvent.click(screen.getByText("Clear history"));
+    expect(localStorage.getItem("scholytics.recentSearches")).toBeNull();
+  });
+
   it('shows topic shortcuts and search', () => {
     render(<Home />);
     expect(screen.getByText('Discover research')).toBeInTheDocument();

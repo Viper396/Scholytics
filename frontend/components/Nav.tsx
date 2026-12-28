@@ -8,12 +8,13 @@ import ThemeToggle from "./ThemeToggle";
 type NavProps = {
   selectedIds: string[];
   rankings?: boolean;
+  search?: string;
   savedCount?: number;
   onHome?: () => void;
   onOpenSaved?: () => void;
 };
 
-export default function Nav({ selectedIds, savedCount, onOpenSaved, onHome, rankings }: NavProps) {
+export default function Nav({ selectedIds, savedCount, onOpenSaved, onHome, rankings, search }: NavProps) {
   const [stored, setStored] = React.useState<string[]>([]);
   React.useEffect(() => {
     if (rankings) setStored(loadGraphSelection());
@@ -22,7 +23,7 @@ export default function Nav({ selectedIds, savedCount, onOpenSaved, onHome, rank
   function handleHome(event: React.MouseEvent<HTMLAnchorElement>) {
     if (!onHome || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     // Results and comparisons share the home route, so navigation alone keeps them open.
-    if (!window.location.hash && !window.location.search) event.preventDefault();
+    event.preventDefault();
     onHome();
     window.scrollTo(0, 0);
   }
@@ -30,10 +31,11 @@ export default function Nav({ selectedIds, savedCount, onOpenSaved, onHome, rank
   const cleanedIds = Array.from(
     new Set((rankings ? stored : selectedIds).map((id) => id.trim()).filter((id) => id.length > 0)),
   );
-  const graphHref =
+  const graphPath =
     cleanedIds.length > 0
       ? `/graph?ids=${cleanedIds.map((id) => encodeURIComponent(id)).join(",")}`
       : "/graph";
+  const graphHref = search ? graphPath + (cleanedIds.length ? "&" : "?") + search : graphPath;
 
   return (
     <header className="masthead">
