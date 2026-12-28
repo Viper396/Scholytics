@@ -37,12 +37,6 @@ if "chromadb" not in sys.modules:
 		chromadb_mod.EphemeralClient = MagicMock
 		sys.modules["chromadb"] = chromadb_mod
 
-# Stub fastembed
-if "fastembed" not in sys.modules:
-	fastembed_mod = _stub_module("fastembed")
-	fastembed_mod.TextEmbedding = None
-	sys.modules["fastembed"] = fastembed_mod
-
 # Stub groq
 if "groq" not in sys.modules:
 	groq_mod = _stub_module("groq")

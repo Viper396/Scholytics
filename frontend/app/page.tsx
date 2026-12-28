@@ -445,6 +445,9 @@ export default function Home() {
         }
 
         if (!response.ok) {
+          if (response.status === 503 && response.headers?.get("Retry-After")) {
+            throw new Error("Search is warming up. Retry in a few seconds.");
+          }
           if (response.status === 503 || response.status === 504) {
             throw new Error("arXiv is currently unavailable. Please try again shortly.");
           }

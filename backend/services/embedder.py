@@ -12,13 +12,9 @@ logger = logging.getLogger(__name__)
 _IMPORT_ERROR: str | None = None
 _INIT_ERROR: str | None = None
 
-try:
-	from fastembed import TextEmbedding
-except Exception as _exc:  # noqa: BLE001
-	TextEmbedding = None
-	_IMPORT_ERROR = str(_exc)
-else:
-	_IMPORT_ERROR = None
+# Delay loading ONNX native libraries until the retrieval worker starts.
+_UNLOADED = object()
+TextEmbedding: Any = _UNLOADED
 
 _DEFAULT_MODEL_NAME = "BAAI/bge-small-en-v1.5"
 _MODEL_NAME = os.getenv("LOCAL_EMBEDDING_MODEL", _DEFAULT_MODEL_NAME).strip() or _DEFAULT_MODEL_NAME
@@ -41,7 +37,14 @@ def _resolve_model_name() -> str:
 
 
 def _get_model():
-	global _MODEL, _using_hash_fallback, _INIT_ERROR
+	global _MODEL, _using_hash_fallback, _INIT_ERROR, TextEmbedding, _IMPORT_ERROR
+	if TextEmbedding is _UNLOADED:
+		try:
+			from fastembed import TextEmbedding as factory
+			TextEmbedding = factory
+		except Exception as exc:
+			TextEmbedding = None
+			_IMPORT_ERROR = str(exc)
 	if TextEmbedding is None:
 		logger.warning(
 			"Cannot load embedding model: fastembed library is not available (%s). "

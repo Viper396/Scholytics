@@ -1,3 +1,4 @@
+import asyncio
 import logging
 import os
 import re
@@ -6,6 +7,7 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 from starlette.middleware.base import BaseHTTPMiddleware
 
 from routers.graph import router as graph_router
@@ -116,9 +118,35 @@ async def lifespan(app: FastAPI):
 	backend_name = os.getenv("VECTOR_STORE_BACKEND", "chroma").strip().lower() or "chroma"
 	logger.info("Vector store backend selected: %s", backend_name)
 
+	app.state.vector_store = None
+	app.state.startup_task = None
+	if is_production():
+		# Uvicorn cannot open its listening socket until lifespan yields.
+		app.state.startup_task = asyncio.create_task(_start_retrieval(app, backend_name))
+	else:
+		app.state.vector_store = _initialize_retrieval(backend_name)
+
+	try:
+		yield
+	finally:
+		task = app.state.startup_task
+		if task is not None:
+			task.cancel()
+			await asyncio.gather(task, return_exceptions=True)
+		logger.info("Scholytics backend shutting down.")
+
+
+async def _start_retrieval(app: FastAPI, backend_name: str):
+	try:
+		app.state.vector_store = await asyncio.to_thread(_initialize_retrieval, backend_name)
+	except Exception:
+		logger.exception("Retrieval initialization failed. Check the vector store configuration.")
+
+
+def _initialize_retrieval(backend_name: str):
 	# Initialise vector store.
 	try:
-		app.state.vector_store = _build_vector_store()
+		store = _build_vector_store()
 		logger.info("Vector store initialised successfully (%s).", backend_name)
 	except Exception as exc:  # noqa: BLE001
 		logger.error("Failed to initialise vector store (%s): %s", backend_name, exc)
@@ -126,7 +154,7 @@ async def lifespan(app: FastAPI):
 			raise RuntimeError(
 				f"Production startup failed: unable to initialise vector store backend ({backend_name}): {exc}"
 			) from exc
-		app.state.vector_store = None
+		store = None
 
 	# Warm up embedding model at startup so cold-start doesn't stall search requests.
 	try:
@@ -142,9 +170,7 @@ async def lifespan(app: FastAPI):
 	except Exception as exc:  # noqa: BLE001
 		logger.warning("Reranker warm-up issue: %s", exc)
 
-	logger.info("Scholytics backend started.")
-	yield
-	logger.info("Scholytics backend shutting down.")
+	return store
 
 
 app = FastAPI(
@@ -181,7 +207,19 @@ class RequestObservabilityMiddleware(BaseHTTPMiddleware):
 		logger.info("Request started: %s %s [req_id=%s]", method, path, req_id)
 
 		try:
-			response = await call_next(request)
+			task = getattr(request.app.state, "startup_task", None)
+			needs_store = path == "/api/search" or path.startswith("/api/ingest")
+			if task and needs_store:
+				# Give a cold request a short grace period without cancelling shared startup.
+				await asyncio.wait({task}, timeout=8)
+			if task and needs_store and request.app.state.vector_store is None:
+				response = JSONResponse(
+					{"detail": "Search is starting up." if not task.done() else "Search is unavailable."},
+					status_code=503,
+					headers={"Retry-After": "5"} if not task.done() else {},
+				)
+			else:
+				response = await call_next(request)
 			elapsed_ms = (time.perf_counter() - start_time) * 1000.0
 
 			response.headers["X-Request-ID"] = req_id
@@ -250,7 +288,7 @@ async def liveness_check() -> dict[str, object]:
 
 
 @app.get("/health/ready", tags=["health"])
-async def readiness_check() -> dict[str, object]:
+async def readiness_check(response: Response) -> dict[str, object]:
 	"""
 	Readiness check — reports whether key process dependencies are available.
 
@@ -267,7 +305,11 @@ async def readiness_check() -> dict[str, object]:
 	rerank_status = reranker.get_status()
 
 	issues: list[str] = []
+	task = getattr(app.state, "startup_task", None)
+	starting = task is not None and not task.done()
 	if vector_store is None:
+		if is_production():
+			response.status_code = 503
 		issues.append(f"Vector store ({backend_name}) is unavailable")
 	if not groq_key_configured:
 		issues.append("GROQ_API_KEY is not configured")
@@ -275,7 +317,7 @@ async def readiness_check() -> dict[str, object]:
 		issues.append(f"Embedder unavailable: {emb_status.get('reason')}")
 
 	return {
-		"status": "ready" if not issues else "degraded",
+		"status": "starting" if starting else ("ready" if not issues else "degraded"),
 		"vector_store": "ok" if vector_store is not None else "unavailable",
 		"vector_store_backend": backend_name,
 		"groq_configured": groq_key_configured,
