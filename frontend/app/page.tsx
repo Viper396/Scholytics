@@ -840,6 +840,7 @@ export default function Home() {
       <Nav
         selectedIds={selectedForGraph}
         savedCount={readingList.length}
+        onHome={resetSearch}
         onOpenSaved={() => setShowReadingList(true)}
       />
 

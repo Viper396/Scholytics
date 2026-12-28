@@ -9,14 +9,23 @@ type NavProps = {
   selectedIds: string[];
   rankings?: boolean;
   savedCount?: number;
+  onHome?: () => void;
   onOpenSaved?: () => void;
 };
 
-export default function Nav({ selectedIds, savedCount, onOpenSaved, rankings }: NavProps) {
+export default function Nav({ selectedIds, savedCount, onOpenSaved, onHome, rankings }: NavProps) {
   const [stored, setStored] = React.useState<string[]>([]);
   React.useEffect(() => {
     if (rankings) setStored(loadGraphSelection());
   }, [rankings]);
+
+  function handleHome(event: React.MouseEvent<HTMLAnchorElement>) {
+    if (!onHome || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    // Results and comparisons share the home route, so navigation alone keeps them open.
+    if (!window.location.hash && !window.location.search) event.preventDefault();
+    onHome();
+    window.scrollTo(0, 0);
+  }
 
   const cleanedIds = Array.from(
     new Set((rankings ? stored : selectedIds).map((id) => id.trim()).filter((id) => id.length > 0)),
@@ -29,13 +38,13 @@ export default function Nav({ selectedIds, savedCount, onOpenSaved, rankings }: 
   return (
     <header className="masthead">
       <nav className="page-container" aria-label="Main">
-        <Link href="/" className="brand">
+        <Link href="/" className="brand" onClick={handleHome}>
           <svg width="31" height="32" viewBox="0 0 32 32" aria-hidden="true">
             <path fill="currentColor" d="M0 9 16 1l16 8-16 8zM0 16l5-2.5L16 19l11-5.5 5 2.5-16 8zM0 23l5-2.5L16 26l11-5.5 5 2.5-16 8z"/>
           </svg>
           Scholytics
         </Link>
-        <Link className="nav-item discover" href="/" aria-current={onOpenSaved ? "page" : undefined}>Discover</Link>
+        <Link className="nav-item discover" href="/" onClick={handleHome} aria-current={onOpenSaved ? "page" : undefined}>Discover</Link>
         <Link className="nav-item" href="/rankings" aria-current={rankings ? "page" : undefined}>
           Rankings
         </Link>

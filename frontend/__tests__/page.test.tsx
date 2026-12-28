@@ -559,5 +559,11 @@ describe('Home page - End to End Workflows', () => {
     expect(screen.getByText('53 superconducting qubits')).toBeInTheDocument();
     expect(screen.getByText('Both evaluate superconducting quantum architectures.')).toBeInTheDocument();
     expect(screen.getByText(/Model Interpretation/i)).toBeInTheDocument();
+
+    const logo = screen.getByRole('link', { name: 'Scholytics' });
+    fireEvent.click(logo.querySelector('svg')!);
+    expect(screen.queryByText('Comparative Analysis Matrix')).not.toBeInTheDocument();
+    expect(screen.getByRole('searchbox')).toHaveValue('');
+    expect(screen.getByText('Explore topics')).toBeInTheDocument();
   });
 });
