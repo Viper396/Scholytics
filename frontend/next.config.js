@@ -3,7 +3,7 @@ const nextConfig = {
   async rewrites() {
     const rawApiUrl =
       process.env.NEXT_PUBLIC_API_URL ||
-      (process.env.CI ? "http://localhost:8000" : "");
+      (process.env.CI || process.env.NODE_ENV === "development" ? "http://127.0.0.1:8000" : "");
     const apiUrl = rawApiUrl?.replace(/\/$/, "");
 
     if (process.env.NODE_ENV === "production" && !apiUrl && !process.env.CI) {

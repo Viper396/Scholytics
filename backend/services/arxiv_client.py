@@ -95,15 +95,21 @@ def search_papers(
 			date_from = _parse_date_from(filters)
 			categories = _parse_categories(filters)
 
+			# Local filters can discard the entire first page. Bound the extra
+			# candidates and stop as soon as the requested number survive.
+			candidate_limit = max_results
+			if date_from or categories:
+				candidate_limit += min(2 * max_results, 50)
+
 			last_exc: Exception | None = None
 			for attempt in range(_MAX_RETRIES):
 				try:
 					search = arxiv.Search(
 						query=query,
-						max_results=max_results,
+						max_results=candidate_limit,
 						sort_by=arxiv.SortCriterion.Relevance,
 					)
-					client = arxiv.Client(num_retries=1, page_size=min(max_results, 25))
+					client = arxiv.Client(num_retries=1, page_size=min(candidate_limit, 75))
 
 					papers: list[dict[str, Any]] = []
 					for result in client.results(search):

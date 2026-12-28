@@ -1,186 +1,93 @@
 @import "tailwindcss";
 
-/* ============================================================
-   Design System Tokens — Scholytics
-   Palette: Near-black background #07111d, navy surfaces #101e30,
-   input/raised #14263a, subtle blue-gray border #294058,
-   main text #eaf2f8, secondary text #a7bacd, turquoise #24c6d8.
-   ============================================================ */
-:root {
-  /* Surfaces & Backgrounds */
-  --bg-page: #07111d;
-  --bg-surface: #101e30;
-  --bg-surface-raised: #14263a;
-  --bg-surface-hover: #192e47;
-  --bg-input: #0a1626;
-  --bg-card: #101e30;
-
-  /* Borders */
-  --border-subtle: #1c2e44;
-  --border-default: #294058;
-  --border-hover: #3d5a7a;
-  --border-accent: #177d9c;
-  --border-focus: #24c6d8;
-
-  /* Text & Contrast (WCAG AA Compliant) */
-  --text-primary: #eaf2f8;
-  --text-secondary: #a7bacd;
-  --text-muted: #738a9f;
-  --text-accent: #24c6d8;
-  --text-accent-hover: #3de0f2;
-
-  /* Restrained Cyan/Turquoise Accent */
-  --cyan-primary: #24c6d8;
-  --cyan-hover: #3de0f2;
-  --cyan-active: #18a8b8;
-  --cyan-subtle: rgba(36, 198, 216, 0.08);
-  --cyan-border: rgba(36, 198, 216, 0.3);
-  --cyan-text-dark: #07111d;
-
-  /* Status Colors */
-  --success: #34d399;
-  --success-bg: rgba(52, 211, 153, 0.1);
-  --success-border: rgba(52, 211, 153, 0.3);
-
-  --warning: #fbbf24;
-  --warning-bg: rgba(251, 191, 36, 0.1);
-  --warning-border: rgba(251, 191, 36, 0.3);
-
-  --error: #f87171;
-  --error-bg: rgba(248, 113, 113, 0.08);
-  --error-border: rgba(248, 113, 113, 0.35);
-
-  /* Radii Scale */
-  --radius-sm: 6px;
-  --radius-md: 8px;
-  --radius-lg: 12px;
-  --radius-xl: 16px;
-  --radius-full: 9999px;
-
-  /* Spacing Scale Tokens */
-  --space-1: 4px;
-  --space-2: 8px;
-  --space-3: 12px;
-  --space-4: 16px;
-  --space-5: 20px;
-  --space-6: 24px;
-  --space-8: 32px;
-  --space-12: 48px;
-
-  /* Shadows */
-  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
-  --shadow-md: 0 4px 14px rgba(0, 0, 0, 0.45);
-  --shadow-lg: 0 10px 28px rgba(0, 0, 0, 0.55);
-
-  /* Typography */
-  --font-sans: var(--font-geist-sans), "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  --font-mono: var(--font-geist-mono), "JetBrains Mono", "Roboto Mono", monospace;
+@theme {
+  --color-paper: #faf9f5;
+  --color-panel: #fff;
+  --color-wash: #f1f0eb;
+  --color-line: #d2d1c9;
+  --color-ink: #202221;
+  --color-muted: #545952;
+  --color-accent: #b43817;
+  --color-deep: #862709;
+  --font-sans: "Segoe UI", Arial, sans-serif;
+  --font-mono: Consolas, monospace;
+  --radius-lg: 6px;
+  --radius-xl: 9px;
 }
 
-/* ============================================================
-   Base Reset & Layout
-   ============================================================ */
-*,
-*::before,
-*::after {
-  box-sizing: border-box;
+body { background: var(--color-paper); color: var(--color-ink); }
+article button:disabled { opacity: .55; cursor: not-allowed; }
+button:enabled, select { cursor: pointer; }
+:focus-visible { outline: 3px solid #265fb6; outline-offset: 3px; }
+.page-container { width: min(1176px, 92%); margin-inline: auto; }
+.masthead { border-bottom: 1px solid var(--color-line); background: var(--color-paper); }
+.masthead nav, .brand, .nav-item, .intro, .search-box, .filters, .filters div, .index-heading {
+  display: flex;
+  align-items: center;
 }
-
-html {
-  color-scheme: dark;
-  scroll-behavior: smooth;
-  scroll-padding-top: 5rem; /* Prevent sticky header overlap on in-page anchor jumps */
+.masthead nav { height: 68px; gap: 28px; }
+.brand { margin-right: auto; gap: 9px; font: bold 29px Georgia, serif; letter-spacing: -1.4px; }
+.brand svg, .intro span { color: #db4822; }
+.nav-item { gap: 6px; font-size: 14px; font-weight: 600; height: 100%; }
+.nav-item[aria-current] { box-shadow: inset 0 -3px #db4822; }
+.nav-item:hover, .filters > button:hover { color: var(--color-accent); }
+.nav-item span { background: #e9e8e1; padding: 2px 6px; border-radius: 4px; font: 13px var(--font-mono); }
+.intro { gap: 26px; margin-bottom: 21px; }
+.intro h1 { font: normal clamp(42px, 5vw, 70px)/1.07 Georgia, serif; letter-spacing: -.055em; }
+.intro p { color: var(--color-muted); max-width: 350px; font-size: 16px; line-height: 1.45; }
+.search-box { background: white; padding: 6px 6px 6px 19px; border: 1.5px solid; gap: 14px; border-radius: 8px; }
+.search-box:focus-within { box-shadow: 0 0 0 3px #ff996d85; }
+.search-box input { flex: 1; min-width: 0; height: 45px; font-size: 18px; outline: none; }
+.search-box input::placeholder { color: #71746e; }
+.search-box button { background: var(--color-ink); color: white; font-weight: 600; padding: 11px 24px; border-radius: 5px; }
+.search-box button:hover:enabled { background: var(--color-accent); }
+.search-box button span { margin-left: 14px; }
+.filters, .filters div { flex-wrap: wrap; gap: 7px; }
+.filters { margin-top: 13px; font-size: 14px; gap: 10px; }
+.filters select, .filters div button { border: 1px solid #c8c8bf; border-radius: 5px; padding: 0 10px; height: 33px; }
+.filters div { padding-left: 10px; border-left: 1px solid var(--color-line); }
+.filters div button { font: 13px var(--font-mono); }
+.filters div button:hover, .filters select:hover { border-color: currentColor; }
+.filters [aria-pressed=true] { background: var(--color-ink); color: white; }
+.filters > button { text-decoration: underline; margin-left: auto; }
+.index-heading { justify-content: space-between; margin: 6px 0 15px; border-top: 1px solid var(--color-line); padding-top: 20px; }
+.index-heading h2 { font: 30px Georgia, serif; letter-spacing: -1px; }
+.index-heading span { font-size: 14px; color: var(--color-muted); }
+.topics { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 14px; }
+.topics button { position: relative; overflow: hidden; text-align: left; border-radius: 8px; padding: 20px; min-height: 183px; display: flex; flex-direction: column; align-items: start; }
+.topics small { font: 12px var(--font-mono); text-transform: uppercase; letter-spacing: .04em; }
+.topics strong { font: 28px/1.04 Georgia, serif; letter-spacing: -.035em; width: 62%; margin: 15px 0 10px; }
+.topics span { margin-top: auto; font: 24px/1 Arial, sans-serif; }
+.topics svg { position: absolute; width: 40%; right: 1%; bottom: 3%; transition: transform .35s; }
+.topics button:hover svg { transform: rotate(12deg) scale(1.07); }
+.topics button:hover strong { text-decoration: underline; text-underline-offset: 4px; }
+article h3 { font-family: Georgia, serif; }
+article, aside, section { overflow-wrap: anywhere; min-width: 0; }
+@media (max-width: 1020px) {
+  .topics { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .intro { align-items: start; flex-direction: column; gap: 8px; }
+  .intro p { max-width: none; }
 }
-
-body {
-  background-color: var(--bg-page);
-  color: var(--text-primary);
-  font-family: var(--font-sans);
-  min-height: 100dvh;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+@media (max-width: 740px) {
+  .masthead nav { height: 56px; gap: 12px; }
+  .brand { font-size: 23px; gap: 5px; }
+  .brand svg { width: 23px; }
+  .nav-item { font-size: 13px; gap: 4px; }
+  .nav-item svg, .discover, .search-box svg, .search-box span { display: none; }
+  .intro h1 { font-size: min(12vw, 42px); }
+  .intro p { font-size: 14px; }
+  .search-box { gap: 5px; padding: 4px 4px 4px 12px; }
+  .search-box input { font-size: 16px; }
+  .search-box button { padding: 10px 15px; }
+  .filters div { display: grid; grid-template-columns: repeat(6,1fr); width: 100%; order: 3; padding: 0; border: none; gap: 5px; }
+  .filters div button { font-size: 12px; padding: 0 2px; }
+  .topics { grid-template-columns: 1fr; gap: 10px; }
+  .topics button { min-height: 138px; padding: 16px; }
+  .topics strong { font-size: 24px; margin: 10px 0; }
+  .topics svg { height: 82%; width: 36%; }
+  .index-heading h2 { font-size: 24px; }
+  .index-heading span { font-size: 12px; }
 }
-
-/* Shared responsive container: 1240-1280px max-width, 16px gutters mobile, 24px gutters desktop */
-.page-container {
-  width: min(1280px, calc(100% - 32px));
-  margin-inline: auto;
-}
-
-@media (min-width: 640px) {
-  .page-container {
-    width: min(1280px, calc(100% - 48px));
-  }
-}
-
-/* ============================================================
-   Focus Visible Treatment — Consistent 2px Cyan Ring
-   ============================================================ */
-:focus-visible {
-  outline: 2px solid var(--border-focus);
-  outline-offset: 2px;
-}
-
-/* ============================================================
-   Selection
-   ============================================================ */
-::selection {
-  background: rgba(34, 211, 238, 0.25);
-  color: #ffffff;
-}
-
-/* ============================================================
-   Custom Scrollbar
-   ============================================================ */
-::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
-}
-::-webkit-scrollbar-track {
-  background: var(--bg-page);
-}
-::-webkit-scrollbar-thumb {
-  background: var(--border-default);
-  border-radius: 4px;
-}
-::-webkit-scrollbar-thumb:hover {
-  background: var(--cyan-primary);
-}
-
-/* ============================================================
-   Range Input — Accessible Cyan Accent
-   ============================================================ */
-input[type="range"] {
-  accent-color: var(--cyan-primary);
-}
-
-/* ============================================================
-   Semantic Surface & Interaction Utilities
-   ============================================================ */
-.surface-panel {
-  background-color: var(--bg-surface);
-  border: 1px solid var(--border-default);
-}
-
-.surface-raised {
-  background-color: var(--bg-surface-raised);
-  border: 1px solid var(--border-default);
-}
-
-.surface-subtle {
-  background-color: var(--bg-input);
-  border: 1px solid var(--border-default);
-}
-
-.transition-ui {
-  transition-property: color, background-color, border-color, opacity, transform, box-shadow;
-  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
-  transition-duration: 160ms;
-}
-
-/* ============================================================
-   Prefers-Reduced-Motion Support
-   ============================================================ */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -198,13 +105,13 @@ input[type="range"] {
 .synthesis-prose p {
   margin-bottom: 0.75em;
   line-height: 1.7;
-  color: var(--text-primary);
+  color: var(--color-ink);
 }
 
 .synthesis-prose h1,
 .synthesis-prose h2,
 .synthesis-prose h3 {
-  color: var(--text-primary);
+  color: var(--color-ink);
   margin-top: 1.15em;
   margin-bottom: 0.4em;
   font-weight: 600;
@@ -219,20 +126,20 @@ input[type="range"] {
 
 .synthesis-prose li {
   margin-bottom: 0.3em;
-  color: var(--text-secondary);
+  color: var(--color-muted);
 }
 
 .synthesis-prose strong {
-  color: var(--text-primary);
+  color: var(--color-ink);
   font-weight: 600;
 }
 
 .synthesis-prose code {
   font-family: var(--font-mono);
   font-size: 0.85em;
-  background: var(--bg-surface-raised);
-  border: 1px solid var(--border-subtle);
+  background: var(--color-wash);
+  border: 1px solid var(--color-line);
   border-radius: var(--radius-sm);
   padding: 0.15em 0.45em;
-  color: var(--cyan-primary);
+  color: var(--color-accent);
 }

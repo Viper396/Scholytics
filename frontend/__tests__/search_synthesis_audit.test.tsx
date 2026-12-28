@@ -292,18 +292,11 @@ describe('Search and Synthesis Audit Workflows', () => {
     render(<Home />);
 
     // Check year control label and lower bound semantics
-    const yearSlider = screen.getByLabelText(/Earliest publication year/i);
-    expect(yearSlider).toBeInTheDocument();
-    expect(screen.getByText('Earliest Publication Year')).toBeInTheDocument();
-    expect(screen.getByText(/From:/i)).toBeInTheDocument();
-    expect(screen.getAllByText(/2015 or later/i)[0]).toBeInTheDocument();
-    expect(screen.getByText(/All \(2015\+\)/i)).toBeInTheDocument();
-
-    // Move slider to 2022
-    fireEvent.change(yearSlider, { target: { value: '2022' } });
-
-    expect(screen.getAllByText(/2022 or later/i)[0]).toBeInTheDocument();
-    expect(screen.getByText(/Lower bound/i)).toBeInTheDocument();
+    const yearSelect = screen.getByLabelText(/Earliest publication year/i);
+    expect(yearSelect).toBeInTheDocument();
+    expect(yearSelect).toHaveDisplayValue('All years');
+    fireEvent.change(yearSelect, { target: { value: '2022' } });
+    expect(yearSelect).toHaveDisplayValue('Since 2022');
     expect(screen.getByText(/1 active/i)).toBeInTheDocument();
 
     // Select category cs.AI -> active count should be 2
@@ -340,9 +333,9 @@ describe('Search and Synthesis Audit Workflows', () => {
     const resetBtn = screen.getByRole('button', { name: /Reset filters/i });
     fireEvent.click(resetBtn);
 
-    // Active filters pill should disappear and slider should reset to MIN_YEAR (2015)
+    // Active filters pill should disappear and select should reset to MIN_YEAR (2015)
     expect(screen.queryByText(/active/i)).not.toBeInTheDocument();
-    expect(screen.getByText(/All \(2015\+\)/i)).toBeInTheDocument();
+    expect(yearSelect).toHaveDisplayValue('All years');
     expect(categoryBtn).toHaveAttribute('aria-pressed', 'false');
 
     // Submit search after reset and verify request has no active filters

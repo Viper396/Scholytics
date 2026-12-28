@@ -160,6 +160,19 @@ class TestKeyBuildersAndSafety:
 
 
 class TestArxivAndEmbeddingCachingIntegration:
+    def test_filtered_search_looks_past_rejected_candidates(self):
+        candidates = []
+        for index, category in enumerate(["cs.CL", "cs.AI", "cs.AI"]):
+            paper = MagicMock(categories=[category])
+            paper.get_short_id.return_value = f"2401.0000{index}"
+            candidates.append(paper)
+
+        with patch("services.arxiv_client.arxiv.Client") as client:
+            client.return_value.results.side_effect = lambda search: candidates[:search.max_results]
+            papers = arxiv_client.search_papers("agents", 1, {"categories": ["cs.AI"]})
+
+        assert [paper["arxiv_id"] for paper in papers] == ["2401.00001"]
+
     @patch("services.arxiv_client._MAX_RETRIES", 1)
     def test_arxiv_client_caches_repeated_searches(self):
         """Repeated arXiv queries return cached results without calling arXiv API again."""

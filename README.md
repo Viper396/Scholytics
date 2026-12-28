@@ -1,8 +1,15 @@
 # Scholytics
 
-Scholytics is an intelligent research discovery copilot designed to help students, researchers, and engineers explore academic literature on arXiv. It combines live arXiv candidate retrieval, local semantic reranking with dense embeddings, Groq-hosted LLM summarization and streaming synthesis with inline citations, an interactive D3 force-directed relationship graph, and pluggable vector storage via ChromaDB and Pinecone.
+Search arXiv by topic, narrow results by year and subject, and compare methods across two to four papers. Scholytics ranks candidates with local embeddings and streams a synthesis of up to five abstracts with links back to the source papers.
 
----
+![Scholytics discovery screen with search filters and six illustrated research topics](docs/discovery.png)
+
+## Try a literature review
+
+1. Choose **Efficient vision transformers** or enter a research question. Set filters before searching.
+2. Select **Generate synthesis** to see the evidence behind the overview. Citation validation checks that source numbers exist in the retrieved set. It does not verify the claims themselves.
+3. Add papers to **Graph** to explore shared authors and categories, or use **Compare** for a side-by-side analysis.
+4. Save papers and choose **Saved → Export BibTeX** to download a bibliography. The reading list stays in your browser.
 
 ## Architecture & System Design
 

@@ -79,7 +79,7 @@ const SVG_HEIGHT = 700;
 const GRAPH_SELECTION_STORAGE_KEY = "scholytics.selectedForGraph";
 
 const COLOR_PALETTE = [
-  "#24c6d8", // cyan
+  "#087585", // cyan
   "#a78bfa", // purple / violet
   "#34d399", // emerald / green
   "#38bdf8", // sky
@@ -89,7 +89,7 @@ const COLOR_PALETTE = [
 ];
 
 const EDGE_COLORS = {
-  "co-author": "#24c6d8",
+  "co-author": "#087585",
   "same-field": "#64748b",
 };
 
@@ -157,7 +157,7 @@ function GraphPageContent() {
   }, []);
 
   const requestedIds = useMemo(() => {
-    return urlIds.length > 0 ? urlIds : storedIds;
+    return (urlIds.length > 0 ? urlIds : storedIds).slice(0, 25);
   }, [urlIds, storedIds]);
 
   const idsKey = useMemo(
@@ -457,7 +457,7 @@ function GraphPageContent() {
       .append("rect")
       .attr("width", "100%")
       .attr("height", "100%")
-      .attr("fill", "#07111d")
+      .attr("fill", "#faf9f5")
       .attr("pointer-events", "none");
 
     const zoomLayer = svg.append("g").attr("class", "zoom-layer");
@@ -540,7 +540,7 @@ function GraphPageContent() {
       .attr("class", "graph-node")
       .attr("r", radius)
       .style("fill", (node) => colorScale(primaryCategory(node)))
-      .style("stroke", "#07111d")
+      .style("stroke", "#faf9f5")
       .style("stroke-width", 3)
       .style("cursor", "pointer")
       .attr("tabindex", 0)
@@ -578,11 +578,11 @@ function GraphPageContent() {
       .style("font-size", isSmallGraph ? "12px" : "11px")
       .style("font-weight", "600")
       .style("font-family", "var(--font-sans)")
-      .style("fill", "#eaf2f8")
+      .style("fill", "#202221")
       .style("pointer-events", "none")
       .style("text-anchor", "middle")
       .style("paint-order", "stroke")
-      .style("stroke", "#07111d")
+      .style("stroke", "#faf9f5")
       .style("stroke-width", "3.5px")
       .style("stroke-linejoin", "round");
 
@@ -666,7 +666,7 @@ function GraphPageContent() {
     if (!targetId) {
       svg
         .selectAll<SVGCircleElement, SimNode>("g.nodes circle")
-        .style("stroke", "#07111d")
+        .style("stroke", "#faf9f5")
         .style("stroke-width", 3)
         .style("opacity", 1);
 
@@ -685,12 +685,12 @@ function GraphPageContent() {
       .selectAll<SVGCircleElement, SimNode>("g.nodes circle")
       .style("stroke", (node) =>
         !node
-          ? "#07111d"
+          ? "#faf9f5"
           : node.id === targetId
-          ? "#24c6d8"
+          ? "#087585"
           : connectedNodeIds.has(node.id)
           ? "#3de0f2"
-          : "#07111d",
+          : "#faf9f5",
       )
       .style("stroke-width", (node) =>
         !node ? 3 : node.id === targetId ? 5 : connectedNodeIds.has(node.id) ? 3 : 2,
@@ -900,18 +900,18 @@ function GraphPageContent() {
   const summaryError = selectedNodeId ? summaryErrorById[selectedNodeId] : "";
 
   return (
-    <div className="min-h-screen bg-[#07111d] text-[#eaf2f8]">
+    <div className="min-h-screen bg-paper text-ink">
       <Nav selectedIds={requestedIds} />
 
       <main className="page-container py-6 sm:py-8 flex flex-col gap-6">
         {/* Top Header: Title, Description, and Back to Results Link */}
         <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-3">
           <div>
-            <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-[#eaf2f8]">
+            <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-ink">
               Relationship graph
               <span className="sr-only">Research Relationship Graph</span>
             </h1>
-            <p className="mt-1 text-sm text-[#a7bacd]">
+            <p className="mt-1 text-sm text-muted">
               Connections show shared authors or arXiv categories. These lines are not citations.
               <span className="sr-only">
                 (edges represent shared authors or shared arXiv categories, not citation relationships)
@@ -921,19 +921,19 @@ function GraphPageContent() {
 
           <Link
             href="/"
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#24c6d8] hover:text-[#3de0f2] hover:underline shrink-0"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-accent hover:text-deep hover:underline shrink-0"
           >
             <span>← Back to results</span>
           </Link>
         </div>
 
         {/* Toolbar: Zoom -/+, Fit view, Reset view, Checkboxes, Paper Count */}
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#294058] bg-[#101e30] p-2.5 shadow-sm">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line bg-panel p-2.5 shadow-sm">
           <div className="flex items-center gap-1.5" role="toolbar" aria-label="Graph controls">
             <button
               type="button"
               onClick={() => handleZoomBy(0.8)}
-              className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#294058] bg-[#14263a] text-sm font-bold text-[#eaf2f8] transition-colors hover:border-[#24c6d8] hover:text-[#24c6d8]"
+              className="flex h-8 w-8 items-center justify-center rounded-lg border border-line bg-wash text-sm font-bold text-ink transition-colors hover:border-accent hover:text-accent"
               aria-label="Zoom out"
               title="Zoom out"
             >
@@ -942,17 +942,17 @@ function GraphPageContent() {
             <button
               type="button"
               onClick={() => handleZoomBy(1.25)}
-              className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#294058] bg-[#14263a] text-sm font-bold text-[#eaf2f8] transition-colors hover:border-[#24c6d8] hover:text-[#24c6d8]"
+              className="flex h-8 w-8 items-center justify-center rounded-lg border border-line bg-wash text-sm font-bold text-ink transition-colors hover:border-accent hover:text-accent"
               aria-label="Zoom in"
               title="Zoom in"
             >
               +
             </button>
-            <div className="h-4 w-px bg-[#294058] mx-1" aria-hidden="true" />
+            <div className="h-4 w-px bg-line mx-1" aria-hidden="true" />
             <button
               type="button"
               onClick={() => zoomToFit(70, 300)}
-              className="rounded-lg border border-[#294058] bg-[#14263a] px-3 h-8 text-xs font-medium text-[#a7bacd] transition-colors hover:border-[#24c6d8] hover:text-[#eaf2f8]"
+              className="rounded-lg border border-line bg-wash px-3 h-8 text-xs font-medium text-muted transition-colors hover:border-accent hover:text-ink"
               aria-label="Fit graph to view"
             >
               Fit view
@@ -960,7 +960,7 @@ function GraphPageContent() {
             <button
               type="button"
               onClick={handleResetLayout}
-              className="rounded-lg border border-[#294058] bg-[#14263a] px-3 h-8 text-xs font-medium text-[#a7bacd] transition-colors hover:border-[#24c6d8] hover:text-[#eaf2f8]"
+              className="rounded-lg border border-line bg-wash px-3 h-8 text-xs font-medium text-muted transition-colors hover:border-accent hover:text-ink"
               aria-label="Reset graph layout"
             >
               Reset view
@@ -968,29 +968,29 @@ function GraphPageContent() {
           </div>
 
           <div className="flex items-center gap-5 flex-wrap">
-            <label className="flex cursor-pointer items-center gap-2 text-xs font-medium text-[#eaf2f8]">
+            <label className="flex cursor-pointer items-center gap-2 text-xs font-medium text-ink">
               <input
                 type="checkbox"
                 checked={showCoAuthorEdges}
                 onChange={(e) => setShowCoAuthorEdges(e.target.checked)}
-                className="accent-[#24c6d8] h-4 w-4 rounded"
+                className="accent-accent h-4 w-4 rounded"
                 aria-label="Show co-author edges (shared authors between papers)"
               />
               <span>Shared authors</span>
             </label>
 
-            <label className="flex cursor-pointer items-center gap-2 text-xs font-medium text-[#eaf2f8]">
+            <label className="flex cursor-pointer items-center gap-2 text-xs font-medium text-ink">
               <input
                 type="checkbox"
                 checked={showSameFieldEdges}
                 onChange={(e) => setShowSameFieldEdges(e.target.checked)}
-                className="accent-[#24c6d8] h-4 w-4 rounded"
+                className="accent-accent h-4 w-4 rounded"
                 aria-label="Show same-field edges (shared arXiv categories between papers)"
               />
               <span>Shared category</span>
             </label>
 
-            <span className="text-xs font-mono text-[#a7bacd]">
+            <span className="text-xs font-mono text-muted">
               {graphData?.nodes.length || 0} papers
             </span>
           </div>
@@ -1038,14 +1038,14 @@ function GraphPageContent() {
 
         {/* Empty state */}
         {requestedIds.length === 0 && (
-          <div className="rounded-xl border border-dashed border-[#294058] bg-[#101e30]/40 p-12 text-center">
-            <p className="text-base font-bold text-[#eaf2f8]">No papers selected</p>
-            <p className="mt-1 text-xs text-[#a7bacd]">
+          <div className="rounded-xl border border-dashed border-line bg-panel/40 p-12 text-center">
+            <p className="text-base font-bold text-ink">No papers selected</p>
+            <p className="mt-1 text-xs text-muted">
               Go back to search, select papers using &ldquo;Add to graph&rdquo;, then view the relationship graph.
             </p>
             <Link
               href="/"
-              className="mt-4 inline-flex items-center gap-1.5 rounded-lg bg-[#24c6d8] px-4 py-2 text-xs font-bold text-[#07111d]"
+              className="mt-4 inline-flex items-center gap-1.5 rounded-lg bg-accent px-4 py-2 text-xs font-bold text-white"
             >
               ← Back to Search
             </Link>
@@ -1058,7 +1058,7 @@ function GraphPageContent() {
             {/* Left Column: Graph Canvas + "Papers in this graph" Table */}
             <div className="lg:col-span-8 flex flex-col gap-6">
               {/* SVG Graph Canvas Container */}
-              <div className="relative overflow-hidden rounded-xl border border-[#294058] bg-[#101e30] shadow-sm">
+              <div className="relative overflow-hidden rounded-xl border border-line bg-panel shadow-sm">
                 <svg
                   ref={svgRef}
                   viewBox={`0 0 ${SVG_WIDTH} ${SVG_HEIGHT}`}
@@ -1069,8 +1069,8 @@ function GraphPageContent() {
                 />
 
                 {/* Bottom-left overlay: Drag to pan · Scroll to zoom */}
-                <div className="pointer-events-none absolute bottom-14 left-3 flex items-center gap-1.5 rounded-lg border border-[#294058] bg-[#07111d]/90 px-2.5 py-1 text-xs text-[#a7bacd] backdrop-blur-sm select-none">
-                  <svg className="h-3.5 w-3.5 text-[#24c6d8]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
+                <div className="pointer-events-none absolute bottom-14 left-3 flex items-center gap-1.5 rounded-lg border border-line bg-paper/90 px-2.5 py-1 text-xs text-muted backdrop-blur-sm select-none">
+                  <svg className="h-3.5 w-3.5 text-accent" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
                     <path strokeLinecap="round" strokeLinejoin="round" d="M7 11.5V14m0-2.5v-6a1.5 1.5 0 113 0m-3 6a1.5 1.5 0 00-3 0v2a7.5 7.5 0 0015 0v-5a1.5 1.5 0 00-3 0m-6-3V11m0-5.5v-1a1.5 1.5 0 013 0v1m0 0V11m0-5.5a1.5 1.5 0 013 0v3m0 0V11" />
                   </svg>
                   <span>Drag to pan · Scroll to zoom</span>
@@ -1078,21 +1078,21 @@ function GraphPageContent() {
 
                 {/* Bottom Legend Bar (Image 2 Specification) */}
                 <div
-                  className="flex flex-wrap items-center justify-between gap-3 border-t border-[#294058] bg-[#07111d] px-4 py-3 text-xs text-[#a7bacd]"
+                  className="flex flex-wrap items-center justify-between gap-3 border-t border-line bg-paper px-4 py-3 text-xs text-muted"
                   aria-label="Edge type legend"
                 >
                   <div className="flex flex-wrap items-center gap-4">
                     <span className="flex items-center gap-2">
-                      <span className="inline-block h-0.5 w-4 bg-[#24c6d8]" aria-hidden="true" />
+                      <span className="inline-block h-0.5 w-4 bg-[#087585]" aria-hidden="true" />
                       <span>Solid line: shared author</span>
                       <span className="sr-only">Solid cyan: Shared author(s)</span>
                     </span>
                     <span className="flex items-center gap-2">
-                      <span className="inline-block h-0 w-4 border-b border-dashed border-[#a7bacd]" aria-hidden="true" />
+                      <span className="inline-block h-0 w-4 border-b border-dashed border-muted" aria-hidden="true" />
                       <span>Dashed line: shared category</span>
                       <span className="sr-only">Dashed grey: Shared arXiv field</span>
                     </span>
-                    <span className="text-[#294058]" aria-hidden="true">|</span>
+                    <span className="text-line" aria-hidden="true">|</span>
                     {Array.from(categoryColorMap.entries()).slice(0, 4).map(([cat, color]) => (
                       <span key={cat} className="flex items-center gap-1.5">
                         <span className="h-2 w-2 rounded-full" style={{ backgroundColor: color }} />
@@ -1108,9 +1108,9 @@ function GraphPageContent() {
 
               {/* "Papers in this graph" Table (Directly Beneath Canvas, Image 2 Specification) */}
               {graphData && graphData.nodes.length > 0 && (
-                <div className="rounded-xl border border-[#294058] bg-[#101e30] overflow-hidden shadow-sm">
-                  <div className="px-5 py-3.5 border-b border-[#294058]">
-                    <h3 className="text-base font-bold text-[#eaf2f8]">
+                <div className="rounded-xl border border-line bg-panel overflow-hidden shadow-sm">
+                  <div className="px-5 py-3.5 border-b border-line">
+                    <h3 className="text-base font-bold text-ink">
                       Papers in this graph
                     </h3>
                   </div>
@@ -1118,7 +1118,7 @@ function GraphPageContent() {
                   <div className="overflow-x-auto">
                     <table className="w-full text-left text-xs">
                       <thead>
-                        <tr className="border-b border-[#294058] text-[#738a9f] font-mono">
+                        <tr className="border-b border-line text-muted font-mono">
                           <th className="py-2.5 px-5 w-12 font-normal">#</th>
                           <th className="py-2.5 px-5 font-normal">Title</th>
                           <th className="py-2.5 px-5 w-28 text-right font-normal">Category</th>
@@ -1127,18 +1127,18 @@ function GraphPageContent() {
                       <tbody>
                         {graphData.nodes.map((node, index) => {
                           const isSelected = selectedNodeId === node.id;
-                          const catColor = categoryColorMap.get(primaryCategory(node)) || "#24c6d8";
+                          const catColor = categoryColorMap.get(primaryCategory(node)) || "#087585";
                           return (
                             <tr
                               key={node.id}
                               onClick={() => setSelectedNodeId(node.id)}
-                              className={`border-b border-[#294058]/50 cursor-pointer transition-colors ${
+                              className={`border-b border-line/50 cursor-pointer transition-colors ${
                                 isSelected
-                                  ? "bg-[#14384d]/80 text-[#24c6d8] font-semibold"
-                                  : "hover:bg-[#14263a] text-[#eaf2f8]"
+                                  ? "bg-wash/80 text-accent font-semibold"
+                                  : "hover:bg-wash text-ink"
                               }`}
                             >
-                              <td className="py-3 px-5 font-mono text-[#a7bacd]">
+                              <td className="py-3 px-5 font-mono text-muted">
                                 {index + 1}
                               </td>
                               <td className="py-3 px-5 line-clamp-1">
@@ -1168,28 +1168,28 @@ function GraphPageContent() {
 
             {/* Right Column: Selected Paper Inspector (Image 2 Specification) */}
             <aside
-              className="lg:col-span-4 rounded-xl border border-[#294058] bg-[#101e30] p-6 shadow-sm flex flex-col gap-4 lg:sticky lg:top-20"
+              className="lg:col-span-4 rounded-xl border border-line bg-panel p-6 shadow-sm flex flex-col gap-4 lg:sticky lg:top-20"
               aria-label="Selected paper inspector"
             >
-              <div className="border-b border-[#294058] pb-2">
-                <span className="text-xs font-semibold text-[#a7bacd] uppercase tracking-wider">
+              <div className="border-b border-line pb-2">
+                <span className="text-xs font-semibold text-muted uppercase tracking-wider">
                   Selected paper
                 </span>
               </div>
 
               {!selectedNode ? (
-                <p className="text-xs text-[#a7bacd]">
+                <p className="text-xs text-muted">
                   Click on any node in the graph or paper in the table below to inspect its details and connections.
                 </p>
               ) : (
                 <div className="flex flex-col gap-3.5">
                   {/* Paper Title */}
-                  <h2 className="text-lg sm:text-xl font-bold leading-snug text-[#eaf2f8]">
+                  <h2 className="text-lg sm:text-xl font-bold leading-snug text-ink">
                     {selectedNode.title}
                   </h2>
 
                   {/* Authors and Published Date */}
-                  <div className="text-xs text-[#a7bacd]">
+                  <div className="text-xs text-muted">
                     <p>
                       {selectedNode.authors.join(", ") || "Unknown authors"} · {formatDate(selectedNode.published)}
                     </p>
@@ -1199,24 +1199,24 @@ function GraphPageContent() {
                         href={selectedDetails?.entry_url || `https://arxiv.org/abs/${selectedNode.id}`}
                         target="_blank"
                         rel="noreferrer"
-                        className="text-[#24c6d8] hover:underline"
+                        className="text-accent hover:underline"
                       >
                         {selectedNode.id}
                       </a>{" "}
-                      <span className="text-[#a7bacd]">[{primaryCategory(selectedNode)}]</span>
+                      <span className="text-muted">[{primaryCategory(selectedNode)}]</span>
                     </p>
                   </div>
 
                   {/* Abstract Text */}
-                  <div className="text-xs sm:text-sm text-[#a7bacd] leading-relaxed max-h-48 overflow-y-auto pr-1">
+                  <div className="text-xs sm:text-sm text-muted leading-relaxed max-h-48 overflow-y-auto pr-1">
                     <p>{selectedDetails?.abstract || "Abstract loading…"}</p>
                   </div>
 
                   {/* Connections Breakdown */}
-                  <div className="pt-3 border-t border-[#294058]">
+                  <div className="pt-3 border-t border-line">
                     <div className="flex items-center gap-2 mb-2.5">
-                      <span className="font-bold text-sm text-[#eaf2f8]">Connections</span>
-                      <span className="rounded bg-[#14263a] px-1.5 py-0.2 font-mono text-xs font-bold text-[#24c6d8] border border-[#294058]">
+                      <span className="font-bold text-sm text-ink">Connections</span>
+                      <span className="rounded bg-wash px-1.5 py-0.2 font-mono text-xs font-bold text-accent border border-line">
                         {connectedPapers.length}
                       </span>
                       <span className="sr-only">
@@ -1225,7 +1225,7 @@ function GraphPageContent() {
                     </div>
 
                     {connectedPapers.length === 0 ? (
-                      <p className="text-xs text-[#738a9f]">
+                      <p className="text-xs text-muted">
                         No shared author or category connections to other papers in this view.
                       </p>
                     ) : (
@@ -1235,12 +1235,12 @@ function GraphPageContent() {
                             <button
                               type="button"
                               onClick={() => setSelectedNodeId(paper.id)}
-                              className="font-medium text-[#24c6d8] hover:underline text-left flex items-start gap-1.5"
+                              className="font-medium text-accent hover:underline text-left flex items-start gap-1.5"
                             >
-                              <span className="text-[#24c6d8] select-none">●</span>
+                              <span className="text-accent select-none">●</span>
                               <span className="line-clamp-1">{paper.title}</span>
                             </button>
-                            <p className="text-[11px] text-[#a7bacd] ml-3.5 mt-0.5">
+                            <p className="text-[11px] text-muted ml-3.5 mt-0.5">
                               Relationship: {reason || (edgeType === "co-author" ? "shared author" : "shared category")}
                             </p>
                           </div>
@@ -1251,26 +1251,26 @@ function GraphPageContent() {
 
                   {/* AI Summary (if active) */}
                   {summaryText && (
-                    <div className="rounded-lg border border-[#24c6d8]/30 bg-[#14263a] p-3 text-xs space-y-1.5">
+                    <div className="rounded-lg border border-accent/30 bg-wash p-3 text-xs space-y-1.5">
                       <div className="flex items-center justify-between">
-                        <span className="font-bold text-[#24c6d8]">✦ AI Summary:</span>
-                        <span className="rounded border border-[#294058] bg-[#101e30] px-1.5 py-0.5 font-mono text-[11px] text-[#a7bacd]">
+                        <span className="font-bold text-accent">¶ AI Summary:</span>
+                        <span className="rounded border border-line bg-panel px-1.5 py-0.5 font-mono text-[11px] text-muted">
                           {formatModelBadge(summaryModel)}
                         </span>
                       </div>
-                      <p className="text-[#eaf2f8] leading-relaxed">{summaryText}</p>
+                      <p className="text-ink leading-relaxed">{summaryText}</p>
                     </div>
                   )}
 
                   {/* AI Summary Error with Discoverable Retry Button */}
                   {summaryError && (
                     <div className="rounded-lg border border-rose-500/40 bg-rose-500/10 p-3 text-xs space-y-2">
-                      <p className="text-rose-300 font-medium">{summaryError}</p>
+                      <p className="text-rose-800 font-medium">{summaryError}</p>
                       <button
                         type="button"
                         onClick={summarizeSelectedNode}
                         disabled={summaryLoading}
-                        className="rounded bg-rose-500/20 border border-rose-500/40 px-2.5 py-1 text-xs font-semibold text-rose-300 hover:bg-rose-500/30"
+                        className="rounded bg-rose-500/20 border border-rose-500/40 px-2.5 py-1 text-xs font-semibold text-rose-800 hover:bg-rose-500/30"
                         aria-label={`Retry summary for ${selectedNode.title}`}
                       >
                         Retry
@@ -1279,12 +1279,12 @@ function GraphPageContent() {
                   )}
 
                   {/* Action Buttons: Summarize & Compare */}
-                  <div className="pt-3 border-t border-[#294058] flex items-center gap-2">
+                  <div className="pt-3 border-t border-line flex items-center gap-2">
                     <button
                       type="button"
                       onClick={summarizeSelectedNode}
                       disabled={summaryLoading}
-                      className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#24c6d8] py-2 text-xs font-bold text-[#07111d] transition-colors hover:bg-[#3de0f2] disabled:opacity-50"
+                      className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-lg bg-accent py-2 text-xs font-bold text-white transition-colors hover:bg-deep disabled:opacity-50"
                       aria-label={`Summarize: ${selectedNode.title}`}
                     >
                       {summaryLoading ? (
@@ -1302,8 +1302,8 @@ function GraphPageContent() {
                       onClick={() => toggleCompare(selectedNode.id)}
                       className={`flex-1 inline-flex items-center justify-center gap-1.5 rounded-lg border py-2 text-xs font-medium transition-colors ${
                         selectedForCompare.includes(selectedNode.id)
-                          ? "border-[#24c6d8] bg-[#24c6d8]/15 text-[#24c6d8]"
-                          : "border-[#294058] bg-[#14263a] text-[#eaf2f8] hover:border-[#24c6d8]"
+                          ? "border-accent bg-accent/15 text-accent"
+                          : "border-line bg-wash text-ink hover:border-accent"
                       }`}
                     >
                       <span>⇄</span>
@@ -1312,22 +1312,22 @@ function GraphPageContent() {
                   </div>
 
                   {/* External Original Links */}
-                  <div className="flex items-center gap-3 text-xs text-[#a7bacd] pt-1">
+                  <div className="flex items-center gap-3 text-xs text-muted pt-1">
                     <a
                       href={selectedDetails?.entry_url || `https://arxiv.org/abs/${selectedNode.id}`}
                       target="_blank"
                       rel="noreferrer"
-                      className="text-[#24c6d8] hover:underline inline-flex items-center gap-1"
+                      className="text-accent hover:underline inline-flex items-center gap-1"
                       aria-label={`Open arXiv abstract page for: ${selectedNode.title}`}
                     >
                       <span>Original on arXiv ↗</span>
                     </a>
-                    <span className="text-[#294058]" aria-hidden="true">|</span>
+                    <span className="text-line" aria-hidden="true">|</span>
                     <a
                       href={selectedDetails?.pdf_url || `https://arxiv.org/pdf/${selectedNode.id}`}
                       target="_blank"
                       rel="noreferrer"
-                      className="text-[#24c6d8] hover:underline inline-flex items-center gap-1"
+                      className="text-accent hover:underline inline-flex items-center gap-1"
                       aria-label={`Open PDF for: ${selectedNode.title}`}
                     >
                       <span>PDF ↗</span>
@@ -1347,10 +1347,10 @@ export default function GraphPage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen bg-[#07111d] text-[#eaf2f8] flex items-center justify-center p-6">
+        <div className="min-h-screen bg-paper text-ink flex items-center justify-center p-6">
           <div className="text-center">
-            <span className="inline-block h-6 w-6 animate-spin rounded-full border-2 border-[#24c6d8] border-t-transparent" />
-            <p className="mt-3 text-xs text-[#a7bacd]">Loading graph environment…</p>
+            <span className="inline-block h-6 w-6 animate-spin rounded-full border-2 border-accent border-t-transparent" />
+            <p className="mt-3 text-xs text-muted">Loading graph environment…</p>
           </div>
         </div>
       }

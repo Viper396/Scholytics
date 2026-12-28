@@ -18,6 +18,8 @@ export type PaperResult = {
 export type PaperCardProps = {
   rankIndex?: number;
   paper: PaperResult;
+  graphFull?: boolean;
+  compareFull?: boolean;
   inGraph: boolean;
   isSaved: boolean;
   inCompare: boolean;
@@ -66,6 +68,8 @@ function formatDate(value: string): string {
 export default function PaperCard({
   rankIndex,
   paper,
+  graphFull,
+  compareFull,
   inGraph,
   isSaved,
   inCompare,
@@ -100,8 +104,8 @@ export default function PaperCard({
   return (
     <article
       id={`paper-${paper.arxiv_id}`}
-      className={`group relative flex flex-col gap-3.5 pb-6 border-b border-[#294058]/70 transition-colors scroll-mt-24 ${
-        inGraph ? "bg-[#101e30]/40 -mx-3 px-3 py-4 rounded-xl border border-cyan-500/30" : ""
+      className={`group relative flex flex-col gap-3.5 pb-6 border-b border-line/70 transition-colors scroll-mt-24 ${
+        inGraph ? "bg-panel/40 -mx-3 px-3 py-4 rounded-xl border border-accent/30" : ""
       }`}
       aria-label={`Paper: ${paper.title}`}
     >
@@ -109,34 +113,34 @@ export default function PaperCard({
       <div className="flex items-start gap-3">
         {formattedRank && (
           <div className="flex items-center gap-2 pt-0.5 shrink-0 select-none" aria-hidden="true">
-            <span className="font-mono text-base sm:text-lg font-bold text-[#a7bacd]">
+            <span className="font-mono text-base sm:text-lg font-bold text-muted">
               {formattedRank}
             </span>
-            <span className="text-[#294058] font-light">|</span>
+            <span className="text-line font-light">|</span>
           </div>
         )}
 
         <div className="flex-1">
-          <h3 className="text-lg sm:text-xl font-bold leading-snug tracking-tight text-[#eaf2f8] transition-colors group-hover:text-[#24c6d8]">
+          <h3 className="text-lg sm:text-xl font-bold leading-snug tracking-tight text-ink transition-colors group-hover:text-accent">
             <a
               href={arxivUrl}
               target="_blank"
               rel="noreferrer"
-              className="hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#24c6d8] rounded"
+              className="hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded"
             >
               {paper.title}
             </a>
           </h3>
 
           {/* 2. Authors and Publication Date */}
-          <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-[#a7bacd]">
+          <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted">
             <span>
               {displayedAuthors || "Unknown authors"}
               {hasManyAuthors && !authorsExpanded && (
                 <button
                   type="button"
                   onClick={() => setAuthorsExpanded(true)}
-                  className="ml-1 text-[#24c6d8] hover:underline font-medium"
+                  className="ml-1 text-accent hover:underline font-medium"
                 >
                   +{paper.authors.length - 4} more
                 </button>
@@ -145,14 +149,14 @@ export default function PaperCard({
                 <button
                   type="button"
                   onClick={() => setAuthorsExpanded(false)}
-                  className="ml-1 text-[#738a9f] hover:underline"
+                  className="ml-1 text-muted hover:underline"
                 >
                   (show less)
                 </button>
               )}
             </span>
-            <span className="text-[#294058]" aria-hidden="true">·</span>
-            <span className="text-[#a7bacd]">
+            <span className="text-line" aria-hidden="true">·</span>
+            <span className="text-muted">
               Published: {formatDate(paper.published)}
             </span>
           </div>
@@ -165,8 +169,8 @@ export default function PaperCard({
                   key={`${paper.arxiv_id}-${category}`}
                   className={`rounded px-2 py-0.5 font-mono text-xs font-medium ${
                     idx === 0
-                      ? "bg-[#24c6d8]/15 text-[#24c6d8] border border-[#24c6d8]/30"
-                      : "bg-[#14263a] text-[#a7bacd] border border-[#294058]"
+                      ? "bg-accent/15 text-accent border border-accent/30"
+                      : "bg-wash text-muted border border-line"
                   }`}
                 >
                   {category}
@@ -178,7 +182,7 @@ export default function PaperCard({
               href={arxivUrl}
               target="_blank"
               rel="noreferrer"
-              className="rounded border border-[#294058] bg-[#14263a] px-2 py-0.5 font-mono text-xs font-medium text-[#24c6d8] transition-colors hover:border-[#24c6d8]/40 hover:text-[#3de0f2] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#24c6d8]"
+              className="rounded border border-line bg-wash px-2 py-0.5 font-mono text-xs font-medium text-accent transition-colors hover:border-accent/40 hover:text-deep focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent"
               aria-label={`arXiv abstract for ${paper.arxiv_id}`}
               title="Open abstract page on arXiv"
             >
@@ -187,15 +191,15 @@ export default function PaperCard({
           </div>
 
           {/* 4. Abstract Preview with Expansion Toggle */}
-          <div className="mt-2.5 text-sm text-[#a7bacd] leading-relaxed">
-            <p className={abstractExpanded ? "leading-relaxed text-[#eaf2f8]" : "line-clamp-3 leading-relaxed"}>
+          <div className="mt-2.5 text-sm text-muted leading-relaxed">
+            <p className={abstractExpanded ? "leading-relaxed text-ink" : "line-clamp-3 leading-relaxed"}>
               {paper.abstract}
             </p>
             {paper.abstract.length > 180 && (
               <button
                 type="button"
                 onClick={() => onToggleAbstract(paper.arxiv_id)}
-                className="mt-1 inline-flex items-center gap-1 text-xs font-semibold text-[#24c6d8] hover:text-[#3de0f2] hover:underline focus-visible:outline-none"
+                className="mt-1 inline-flex items-center gap-1 text-xs font-semibold text-accent hover:text-deep hover:underline focus-visible:outline-none"
                 aria-expanded={abstractExpanded}
                 aria-controls={`abstract-${paper.arxiv_id}`}
               >
@@ -208,14 +212,14 @@ export default function PaperCard({
           <div className="mt-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             {paper.relevance_score !== null && !paper.ranking_degraded ? (
               <div className="flex items-center gap-3">
-                <div className="flex items-center gap-1.5 text-xs text-[#a7bacd]">
-                  <span className="font-semibold text-[#eaf2f8]">{scoreRounded}%</span>
-                  <span className="text-[#a7bacd]">query similarity</span>
+                <div className="flex items-center gap-1.5 text-xs text-muted">
+                  <span className="font-semibold text-ink">{scoreRounded}%</span>
+                  <span className="text-muted">query similarity</span>
                   {/* Hidden exact decimal string for test suite assertion */}
                   <span className="sr-only">{scorePercent}%</span>
                 </div>
                 <div
-                  className="h-1.5 w-24 sm:w-36 overflow-hidden rounded-full bg-[#14263a]"
+                  className="h-1.5 w-24 sm:w-36 overflow-hidden rounded-full bg-wash"
                   role="meter"
                   aria-label={`Query semantic similarity: ${scorePercent}% (retrieval relevance, not paper quality)`}
                   aria-valuenow={scoreRounded}
@@ -223,7 +227,7 @@ export default function PaperCard({
                   aria-valuemax={100}
                 >
                   <div
-                    className="h-full rounded-full bg-[#24c6d8] transition-all duration-300"
+                    className="h-full rounded-full bg-accent transition-all duration-300"
                     style={{ width: `${scorePercent}%` }}
                   />
                 </div>
@@ -233,12 +237,12 @@ export default function PaperCard({
             )}
 
             {/* External Links */}
-            <div className="flex items-center gap-3 text-xs text-[#a7bacd]">
+            <div className="flex items-center gap-3 text-xs text-muted">
               <a
                 href={arxivUrl}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center gap-1 text-xs text-[#24c6d8] hover:text-[#3de0f2] hover:underline focus-visible:outline-none"
+                className="inline-flex items-center gap-1 text-xs text-accent hover:text-deep hover:underline focus-visible:outline-none"
                 aria-label={`arXiv paper for: ${paper.title}`}
                 title="Open arXiv paper"
               >
@@ -247,12 +251,12 @@ export default function PaperCard({
                 </svg>
                 <span>arXiv paper ↗</span>
               </a>
-              <span className="text-[#294058]" aria-hidden="true">|</span>
+              <span className="text-line" aria-hidden="true">|</span>
               <a
                 href={pdfUrl}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center gap-1 text-xs text-[#24c6d8] hover:text-[#3de0f2] hover:underline focus-visible:outline-none"
+                className="inline-flex items-center gap-1 text-xs text-accent hover:text-deep hover:underline focus-visible:outline-none"
                 aria-label={`Open PDF for: ${paper.title}`}
                 title="Open PDF"
               >
@@ -271,7 +275,7 @@ export default function PaperCard({
               type="button"
               onClick={() => onSummarize(paper.arxiv_id)}
               disabled={summaryState?.loading}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-[#24c6d8]/40 bg-[#14263a] px-3 py-1.5 text-xs font-semibold text-[#24c6d8] transition-colors hover:bg-[#24c6d8]/15 hover:border-[#24c6d8] disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#24c6d8]"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-accent/40 bg-wash px-3 py-1.5 text-xs font-semibold text-accent transition-colors hover:bg-accent/15 hover:border-accent disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
               aria-label={
                 summaryState?.loading
                   ? "Generating summary…"
@@ -280,7 +284,7 @@ export default function PaperCard({
             >
               {summaryState?.loading ? (
                 <>
-                  <span className="inline-block h-3 w-3 animate-spin rounded-full border-2 border-[#24c6d8] border-t-transparent" />
+                  <span className="inline-block h-3 w-3 animate-spin rounded-full border-2 border-accent border-t-transparent" />
                   <span>Summarizing…</span>
                 </>
               ) : (
@@ -294,11 +298,12 @@ export default function PaperCard({
             {/* Secondary Action: Add to Graph */}
             <button
               type="button"
+              disabled={!inGraph && graphFull}
               onClick={() => onToggleGraph(paper.arxiv_id)}
-              className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#24c6d8] ${
+              className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
                 inGraph
-                  ? "bg-emerald-500/15 border border-emerald-500/40 text-emerald-400 font-semibold"
-                  : "bg-[#14263a] border border-[#294058] text-[#a7bacd] hover:border-[#3d5a7a] hover:text-[#eaf2f8]"
+                  ? "bg-emerald-500/15 border border-emerald-500/40 text-emerald-800 font-semibold"
+                  : "bg-wash border border-line text-muted hover:border-deep hover:text-ink"
               }`}
               aria-pressed={inGraph}
               aria-label={
@@ -318,11 +323,12 @@ export default function PaperCard({
             {/* Secondary Action: Add to Compare */}
             <button
               type="button"
+              disabled={!inCompare && compareFull}
               onClick={() => onToggleCompare(paper.arxiv_id)}
-              className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#24c6d8] ${
+              className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
                 inCompare
-                  ? "bg-cyan-500/15 border border-[#24c6d8]/40 text-[#24c6d8] font-semibold"
-                  : "bg-[#14263a] border border-[#294058] text-[#a7bacd] hover:border-[#3d5a7a] hover:text-[#eaf2f8]"
+                  ? "bg-accent/15 border border-accent/40 text-accent font-semibold"
+                  : "bg-wash border border-line text-muted hover:border-deep hover:text-ink"
               }`}
               aria-pressed={inCompare}
               aria-label={
@@ -341,10 +347,10 @@ export default function PaperCard({
             <button
               type="button"
               onClick={() => onToggleSaved(paper)}
-              className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#24c6d8] ${
+              className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
                 isSaved
-                  ? "bg-amber-500/15 border border-amber-500/40 text-amber-400 font-semibold"
-                  : "bg-[#14263a] border border-[#294058] text-[#a7bacd] hover:border-amber-500/40 hover:text-amber-300"
+                  ? "bg-amber-500/15 border border-amber-500/40 text-amber-800 font-semibold"
+                  : "bg-wash border border-line text-muted hover:border-amber-500/40 hover:text-amber-800"
               }`}
               aria-pressed={isSaved}
               aria-label={
@@ -363,13 +369,13 @@ export default function PaperCard({
           {/* 7. Summary Accordion Drawer */}
           {summaryState?.open && (
             <div
-              className="mt-3.5 rounded-lg border border-[#24c6d8]/30 bg-[#14263a] p-4 transition-all"
+              className="mt-3.5 rounded-lg border border-accent/30 bg-wash p-4 transition-all"
               role="region"
               aria-label={`AI summary for ${paper.title}`}
             >
               {summaryState.loading && (
-                <div className="flex items-center gap-2.5 py-1 text-xs text-[#24c6d8]">
-                  <span className="inline-block h-3.5 w-3.5 animate-spin rounded-full border-2 border-[#24c6d8] border-t-transparent" />
+                <div className="flex items-center gap-2.5 py-1 text-xs text-accent">
+                  <span className="inline-block h-3.5 w-3.5 animate-spin rounded-full border-2 border-accent border-t-transparent" />
                   <p className="font-medium" aria-live="polite">
                     Generating summary…
                   </p>
@@ -378,14 +384,14 @@ export default function PaperCard({
 
               {!summaryState.loading && summaryState.error && (
                 <div className="flex flex-col items-start gap-2">
-                  <p className="text-xs font-medium text-rose-300" role="alert">
+                  <p className="text-xs font-medium text-rose-800" role="alert">
                     {summaryState.error}
                   </p>
                   <button
                     type="button"
                     onClick={() => onSummarize(paper.arxiv_id)}
                     disabled={summaryState.loading}
-                    className="rounded-lg border border-rose-500/40 bg-rose-500/15 px-2.5 py-1 text-xs font-semibold text-rose-300 transition-colors hover:bg-rose-500/25 disabled:opacity-50"
+                    className="rounded-lg border border-rose-500/40 bg-rose-500/15 px-2.5 py-1 text-xs font-semibold text-rose-800 transition-colors hover:bg-rose-500/25 disabled:opacity-50"
                     aria-label={`Retry summary for ${paper.title}`}
                   >
                     Retry
@@ -397,19 +403,19 @@ export default function PaperCard({
                 <div className="space-y-2">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-1.5">
-                      <span className="text-xs text-[#24c6d8]">✦</span>
-                      <p className="font-mono text-xs font-bold uppercase tracking-wider text-[#24c6d8]">
+                      <span className="text-xs text-accent">¶</span>
+                      <p className="font-mono text-xs font-bold uppercase tracking-wider text-accent">
                         AI Abstract Summary
                       </p>
                     </div>
-                    <span className="rounded border border-[#294058] bg-[#101e30] px-2 py-0.5 font-mono text-xs text-[#a7bacd]">
+                    <span className="rounded border border-line bg-panel px-2 py-0.5 font-mono text-xs text-muted">
                       {formatModelBadge(summaryState.model)}
                     </span>
                   </div>
-                  <p className="text-sm text-[#eaf2f8] leading-relaxed">
+                  <p className="text-sm text-ink leading-relaxed">
                     {summaryState.summary}
                   </p>
-                  <p className="text-xs text-[#738a9f]">
+                  <p className="text-xs text-muted">
                     ⚠ Grounded on title &amp; abstract only — not full paper text.
                   </p>
                 </div>

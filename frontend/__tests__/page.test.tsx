@@ -48,17 +48,40 @@ describe('Home page - End to End Workflows', () => {
   // -------------------------------------------------------------------------
   // 1. Initial State & Example Queries
   // -------------------------------------------------------------------------
-  it('renders initial empty search prompt with telescope icon', () => {
+  it('shows topic shortcuts and search', () => {
     render(<Home />);
-    expect(screen.getByText('Discover Research')).toBeInTheDocument();
-    expect(screen.getByText('Search for any research topic')).toBeInTheDocument();
+    expect(screen.getByText('Discover research')).toBeInTheDocument();
+    expect(screen.getByText('Explore topics')).toBeInTheDocument();
     expect(screen.getByPlaceholderText(/Search arXiv topics/i)).toBeInTheDocument();
+  });
+
+  it('preserves graph selections across strict mode initialization and caps requests', () => {
+    const ids = Array.from({ length: 26 }, (_, i) => String(230100000 + i));
+    window.localStorage.setItem('scholytics.selectedForGraph', JSON.stringify(ids));
+    render(<React.StrictMode><Home /></React.StrictMode>);
+    expect(screen.getByRole('link', { name: /graph 25/i })).toHaveAttribute('href', '/graph?ids=' + ids.slice(0, 25).join(','));
+    fireEvent.click(screen.getByRole('button', { name: /clear graph selection/i }));
+    expect(window.localStorage.getItem('scholytics.selectedForGraph')).toBe('[]');
+  });
+
+  it('clears comparison selections when switching searches', async () => {
+    (global.fetch as jest.Mock).mockResolvedValue({ ok: true, json: async () => mockSearchResults });
+    render(<Home />);
+    fireEvent.click(screen.getByRole('button', { name: /LLM reasoning/i }));
+    const add = await screen.findByRole('button', { name: /Add Quantum Supremacy.*to comparison/i });
+    fireEvent.click(add);
+    expect(add).toHaveAttribute('aria-pressed', 'true');
+    fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'vision' } });
+    fireEvent.submit(screen.getByRole('search'));
+    expect(await screen.findByRole('button', { name: /Add Quantum Supremacy.*to comparison/i })).toHaveAttribute('aria-pressed', 'false');
+    fireEvent.click(screen.getByRole('button', { name: 'New search' }));
+    expect(screen.getByRole('searchbox')).toHaveValue('');
   });
 
   it('populates search input when clicking an example query', () => {
     render(<Home />);
     const exampleButton = screen.getByRole('button', {
-      name: /Fill search with: Efficient vision transformers/i,
+      name: /Efficient vision transformers/i,
     });
     fireEvent.click(exampleButton);
     const input = screen.getByPlaceholderText(/Search arXiv topics/i) as HTMLInputElement;
@@ -271,6 +294,14 @@ describe('Home page - End to End Workflows', () => {
     expect(screen.getByRole('dialog', { name: /reading list/i })).toBeInTheDocument();
 
     // Remove from reading list
+    const file = screen.getByRole('link', { name: /Export BibTeX/i });
+    expect(file).toHaveAttribute('download', 'scholytics.bib');
+    const bib = decodeURIComponent(file.getAttribute('href')!);
+    expect(bib).toContain('author = {Alice Smith and Bob Jones and Charlie Brown}');
+    expect(bib).toContain('eprint = {2301.00001}');
+    fireEvent.keyDown(window, { key: 'Escape' });
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    fireEvent.click(readingListBtn);
     const removeBtn = within(screen.getByRole('dialog', { name: /reading list/i })).getByRole('button', {
       name: /Remove/i,
     });
@@ -388,6 +419,10 @@ describe('Home page - End to End Workflows', () => {
     ).toBeInTheDocument();
 
     // Copy button appears upon completion
+    const [endpoint, request] = (global.fetch as jest.Mock).mock.calls[1];
+    expect(endpoint).toBe('/api/search/synthesize');
+    expect(JSON.parse(request.body).arxiv_ids).toEqual(['2301.00001', '2301.00002']);
+    expect(screen.queryByText(/\[DONE\]/)).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: /Copy synthesis to clipboard/i })).toBeInTheDocument();
   });
 
